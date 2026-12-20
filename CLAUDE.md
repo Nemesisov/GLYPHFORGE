@@ -15,7 +15,7 @@ The full specification is in **`PROMPT.md`** — it is the source of truth. Read
 6. Platform-agnostic core: processing/rendering/export code must not depend on browser-only APIs where avoidable; file I/O through an adapter (`src/platform/`).
 
 ## Workflow
-- `PLAN.md` = milestone list + feature checklist mapping 1:1 to PROMPT.md. Create it on the first run; tick items only when they are verified working in the browser/app.
+- `PLAN.md` = the lean roadmap (scope cut 2026-12-21): what is built, in which order; dropped features are listed there. Tick items only when they are verified working in the app.
 - Work milestone by milestone. After each one: build, run, test in the browser, fix, update `PLAN.md`, commit.
 - Log architectural decisions in `docs/DECISIONS.md` (date, decision, reason).
 - Log performance measurements in `docs/BENCHMARKS.md` (hardware, backend, resolution, columns, FPS / ms per stage).
