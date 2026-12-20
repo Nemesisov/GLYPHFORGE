@@ -1,5 +1,6 @@
 // Stage 1 — prepare: area-average the source down to the analysis grid
 // (cols·subX × rows·subY texels) and apply exposure / brightness / contrast / saturation / gamma.
+// Alpha receives the subject mask, keyed on the original source colors.
 // The source binding (`srcTex` + `sampleSource`) is injected by the host for either a
 // texture_external (video, webcam, VideoFrame — zero copy) or a texture_2d (images, synthetic).
 
@@ -28,12 +29,16 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let taps = clamp(vec2u(ceil(ratio * 0.5)), vec2u(1u), vec2u(12u));
   let stepUv = texel / vec2f(taps);
   let base = vec2f(gid.xy) * texel + 0.5 * stepUv;
-  var acc = vec4f(0.0);
+  var acc = vec3f(0.0);
+  var mask = 0.0;
   for (var j = 0u; j < taps.y; j++) {
     for (var i = 0u; i < taps.x; i++) {
-      acc += sampleSource(base + vec2f(f32(i), f32(j)) * stepUv);
+      let smp = sampleSource(base + vec2f(f32(i), f32(j)) * stepUv);
+      acc += smp.rgb;
+      mask += subjectMask(smp);
     }
   }
-  let c = acc / f32(taps.x * taps.y);
-  textureStore(outTex, gid.xy, vec4f(adjustColor(c.rgb), c.a));
+  let n = f32(taps.x * taps.y);
+  // alpha = subject mask (1 everywhere when subject-only is off)
+  textureStore(outTex, gid.xy, vec4f(adjustColor(acc / n), mask / n));
 }

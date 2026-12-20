@@ -1,5 +1,5 @@
 // Shared declarations for every GLYPHFORGE WGSL pass.
-// Layout must match src/gpu/params.ts (24 × vec4, 384 bytes).
+// Layout must match src/gpu/params.ts (27 × vec4, 432 bytes).
 
 struct Params {
   grid: vec4u,      // cols, rows, subX, subY
@@ -26,6 +26,9 @@ struct Params {
   gradHigh: vec4f,
   look: vec4f,      // density bias (Intensity), flow amount, flow phase 0..1, flow scale
   flow: vec4f,      // flow direction id, flow wave id, -, -
+  subject: vec4f,   // mode (0 off, 1 luma, 2 color, 3 alpha), threshold / tolerance, softness, invert
+  keyColor: vec4f,  // key color rgb, background dim
+  subjectB: vec4u,  // blank glyph index, background mode (0 empty, 1 dimmed), -, -
 }
 
 const MODE_RAMP: u32 = 0u;
@@ -84,6 +87,25 @@ fn gradientPos(l: f32, cell: vec2u) -> f32 {
     return l;
   }
   return mix(l, flowWave(flowPos(cell) * P.look.w - P.look.z), P.look.y);
+}
+
+// Subject mask of one source sample (original colors, before adjustments): 1 = subject,
+// 0 = background; always 1 when subject-only is off. The prepare pass averages it into the
+// analysis alpha channel, so the cells pass reads the mask as `analysis.a`.
+fn subjectMask(c: vec4f) -> f32 {
+  let mode = u32(P.subject.x);
+  if (mode == 0u) {
+    return 1.0;
+  }
+  var v = c.a;                                                   // 3: alpha (transparent PNG)
+  if (mode == 1u) {
+    v = luma(c.rgb);                                             // 1: brightness key
+  } else if (mode == 2u) {
+    v = distance(c.rgb, P.keyColor.rgb) * 0.57735027;            // 2: color key (0..1)
+  }
+  let s = P.subject.z;
+  let m = smoothstep(P.subject.y - s, P.subject.y + s, v);
+  return select(m, 1.0 - m, P.subject.w > 0.5);
 }
 
 // Ordered-dither threshold offset in [-0.5, 0.5) from a 4×4 Bayer matrix.

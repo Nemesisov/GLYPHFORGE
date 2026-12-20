@@ -2,7 +2,15 @@ import { useState } from 'react';
 import type { CharsetId } from '../../core/charsets/presets';
 import { defaultSettings } from '../../core/settings/defaults';
 import { flowLoopSeconds } from '../../core/look/flow';
-import type { ColorMode, FlowDirection, FlowWave, GlyphMode, RainDirection } from '../../core/settings/types';
+import type {
+  ColorMode,
+  FlowDirection,
+  FlowWave,
+  GlyphMode,
+  RainDirection,
+  SubjectBackground,
+  SubjectMode,
+} from '../../core/settings/types';
 import { MAX_COLUMNS, MIN_COLUMNS } from '../../core/layout/grid';
 import { strings } from '../../i18n';
 import { useAppStore } from '../../state/app-store';
@@ -350,6 +358,92 @@ function ColorSection() {
   );
 }
 
+function SubjectSection() {
+  const sj = useSettingsStore((s) => s.settings.subject);
+  const patch = useSettingsStore((s) => s.patch);
+  const d = D.subject;
+  const T = S.subject;
+  const on = sj.mode !== 'off';
+  return (
+    <Section title={S.sections.subject} defaultOpen={false}>
+      <Select<SubjectMode>
+        label={T.mode}
+        tooltip={T.modeHint}
+        value={sj.mode}
+        options={(['off', 'luma', 'color', 'alpha'] as const).map((v) => ({ value: v, label: T.modes[v] }))}
+        onChange={(mode) => patch('subject', { mode })}
+      />
+      {(sj.mode === 'luma' || sj.mode === 'alpha') && (
+        <Slider
+          label={sj.mode === 'alpha' ? T.alphaThreshold : T.threshold}
+          tooltip={sj.mode === 'alpha' ? T.alphaThresholdHint : T.thresholdHint}
+          value={sj.threshold}
+          min={0}
+          max={1}
+          defaultValue={d.threshold}
+          onChange={(threshold) => patch('subject', { threshold })}
+        />
+      )}
+      {sj.mode === 'color' && (
+        <>
+          <ColorField
+            label={T.keyColor}
+            tooltip={T.keyColorHint}
+            value={sj.keyColor}
+            onChange={(keyColor) => patch('subject', { keyColor })}
+          />
+          <Slider
+            label={T.tolerance}
+            tooltip={T.toleranceHint}
+            value={sj.tolerance}
+            min={0}
+            max={1}
+            defaultValue={d.tolerance}
+            onChange={(tolerance) => patch('subject', { tolerance })}
+          />
+        </>
+      )}
+      {on && (
+        <>
+          <Slider
+            label={T.softness}
+            tooltip={T.softnessHint}
+            value={sj.softness}
+            min={0}
+            max={0.5}
+            defaultValue={d.softness}
+            onChange={(softness) => patch('subject', { softness })}
+          />
+          <Toggle
+            label={T.invert}
+            tooltip={T.invertHint}
+            checked={sj.invert}
+            onChange={(invert) => patch('subject', { invert })}
+          />
+          <Select<SubjectBackground>
+            label={T.background}
+            value={sj.background}
+            options={(['empty', 'dimmed'] as const).map((v) => ({ value: v, label: T.backgrounds[v] }))}
+            onChange={(background) => patch('subject', { background })}
+          />
+          {sj.background === 'dimmed' && (
+            <Slider
+              label={T.dim}
+              tooltip={T.dimHint}
+              value={sj.dim}
+              min={0}
+              max={1}
+              defaultValue={d.dim}
+              onChange={(dim) => patch('subject', { dim })}
+            />
+          )}
+        </>
+      )}
+      <p className="hint">{T.aiNote}</p>
+    </Section>
+  );
+}
+
 function FlowSection() {
   const f = useSettingsStore((s) => s.settings.flow);
   const patch = useSettingsStore((s) => s.patch);
@@ -575,6 +669,7 @@ export function LeftPanel() {
     <aside className="panel panel-left" aria-label={S.sections.source}>
       <SourceSection />
       <PresetsSection />
+      <SubjectSection />
       <CharactersSection />
       <AdjustSection />
       <ColorSection />

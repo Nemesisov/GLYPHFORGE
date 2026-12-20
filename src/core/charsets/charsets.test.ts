@@ -70,3 +70,18 @@ describe('buildGlyphTable', () => {
     expect(t.glyphs).toHaveLength(t.rampCount);
   });
 });
+
+describe('blank glyph', () => {
+  it('reuses the ramp space or adds one', () => {
+    const d = defaultSettings();
+    const t = buildGlyphTable(d);
+    expect(t.glyphs[t.blankIndex]).toBe(' ');
+    expect(t.blankIndex).toBe(t.rampStart); // standard ramp starts with a space
+    const c = defaultSettings();
+    c.characters.charset = 'custom';
+    c.characters.customChars = 'xX';
+    const u = buildGlyphTable(c);
+    expect(u.glyphs[u.blankIndex]).toBe(' ');
+    expect(u.blankIndex).toBe(u.glyphs.length - 1);
+  });
+});

@@ -115,6 +115,28 @@ export interface FlowSettings {
   amount: number;
 }
 
+/** How the subject is separated from the background (non-AI keys; AI segmentation later). */
+export type SubjectMode = 'off' | 'luma' | 'color' | 'alpha';
+/** What happens to background cells: left empty (spaces) or drawn dimmed. */
+export type SubjectBackground = 'empty' | 'dimmed';
+
+export interface SubjectSettings {
+  mode: SubjectMode;
+  /** 0..1 — brightness (luma key) or opacity (alpha key) above which a pixel is subject. */
+  threshold: number;
+  /** Color key: the background color to remove. */
+  keyColor: string;
+  /** 0..1 — how different from the key color a pixel must be to count as subject. */
+  tolerance: number;
+  /** 0..0.5 — soft edge width. */
+  softness: number;
+  /** Swap subject and background (e.g. keep the dark parts). */
+  invert: boolean;
+  background: SubjectBackground;
+  /** 0..1 — brightness of dimmed background cells. */
+  dim: number;
+}
+
 export interface RenderSettings {
   version: number;
   characters: CharacterSettings;
@@ -123,4 +145,5 @@ export interface RenderSettings {
   rain: RainSettings;
   bloom: BloomSettings;
   flow: FlowSettings;
+  subject: SubjectSettings;
 }

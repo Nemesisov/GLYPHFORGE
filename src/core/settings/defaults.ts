@@ -59,5 +59,15 @@ export function defaultSettings(): RenderSettings {
       scale: 1,
       amount: 0.6,
     },
+    subject: {
+      mode: 'off',
+      threshold: 0.12,
+      keyColor: '#00b140',
+      tolerance: 0.25,
+      softness: 0.05,
+      invert: false,
+      background: 'empty',
+      dim: 0.25,
+    },
   };
 }

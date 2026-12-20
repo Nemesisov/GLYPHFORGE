@@ -48,7 +48,7 @@ export function parsePresetFile(text: string, fallbackName: string): ParseResult
   const wrapped = raw.app === 'glyphforge' && isObj(raw.settings);
   const settingsRaw = wrapped ? raw.settings : raw;
   // A bare object must at least look like settings (one known section).
-  const sections = ['characters', 'adjust', 'color', 'rain', 'bloom', 'flow'];
+  const sections = ['characters', 'adjust', 'color', 'rain', 'bloom', 'flow', 'subject'];
   if (!isObj(settingsRaw) || !sections.some((k) => isObj(settingsRaw[k])))
     return { ok: false, error: 'format' };
   const name =

@@ -20,12 +20,16 @@ void main() {
   uvec2 taps = clamp(uvec2(ceil(ratio * 0.5)), uvec2(1u), uvec2(12u));
   vec2 stepUv = texel / vec2(taps);
   vec2 base = vec2(gid) * texel + 0.5 * stepUv;
-  vec4 acc = vec4(0.0);
+  vec3 acc = vec3(0.0);
+  float mask = 0.0;
   for (uint j = 0u; j < taps.y; j++) {
     for (uint i = 0u; i < taps.x; i++) {
-      acc += texture(srcTex, base + vec2(float(i), float(j)) * stepUv);
+      vec4 smp = texture(srcTex, base + vec2(float(i), float(j)) * stepUv);
+      acc += smp.rgb;
+      mask += subjectMask(smp);
     }
   }
-  vec4 c = acc / float(taps.x * taps.y);
-  outColor = vec4(adjustColor(c.rgb), c.a);
+  float n = float(taps.x * taps.y);
+  // alpha = subject mask (1 everywhere when subject-only is off)
+  outColor = vec4(adjustColor(acc / n), mask / n);
 }

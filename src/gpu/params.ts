@@ -11,11 +11,13 @@ import type { ArtLayout, Grid } from '../core/layout/grid';
 import { STREAMS_PER_LANE } from '../core/rain/streams';
 import type { RenderSettings } from '../core/settings/types';
 
-export const PARAM_VEC4S = 24;
+export const PARAM_VEC4S = 27;
 export const PARAMS_BYTES = PARAM_VEC4S * 16;
 
 export const GLYPH_MODE_ID = { ramp: 0, braille: 1, halfBlocks: 2 } as const;
 export const COLOR_MODE_ID = { mono: 0, original: 1, gradient: 2 } as const;
+export const SUBJECT_MODE_ID = { off: 0, luma: 1, color: 2, alpha: 3 } as const;
+export const SUBJECT_BG_ID = { empty: 0, dimmed: 1 } as const;
 export const RAIN_DIRECTION_ID = { down: 0, up: 1, left: 2, right: 3 } as const;
 
 export const FLAG_INVERT = 1;
@@ -131,6 +133,17 @@ export class ParamsBlock {
     const flowOn = fl.enabled && s.color.mode === 'gradient';
     this.setF(22, densityBias(a.intensity), flowOn ? fl.amount : 0, flowPhase(fl, p.time), fl.scale);
     this.setF(23, FLOW_DIRECTION_ID[fl.direction], FLOW_WAVE_ID[fl.wave], 0, 0);
+    const sj = s.subject;
+    this.setF(
+      24,
+      SUBJECT_MODE_ID[sj.mode],
+      sj.mode === 'color' ? sj.tolerance : sj.threshold,
+      Math.max(0.001, sj.softness),
+      sj.invert ? 1 : 0,
+    );
+    const [kr, kg, kb] = hexToRgb(sj.keyColor);
+    this.setF(25, kr, kg, kb, sj.dim);
+    this.setU(26, table.blankIndex, SUBJECT_BG_ID[sj.background], 0, 0);
     return this.buffer;
   }
 }

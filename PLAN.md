@@ -37,7 +37,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 | M4 | Gradient flow animation | ✅ |
 | M5 | Real export panel: text, PNG, video | ✅ |
 | M6 | Presets incl. the 4 reference looks | ✅ |
-| M7 | Subject only (background removal) | ☐ |
+| M7 | Subject only (background removal) | ◐ keys done, AI waits for Daniel |
 | M8 | Release: README screenshots, v1.0 tag, GitHub release build | ☐ |
 
 ### Done (M0 + M1)
@@ -89,7 +89,14 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 - [x] Save own presets (stored locally, delete with undo), import / export as JSON
 
 ### M7 — Subject only
-- [ ] AI background removal (local model) for images, video and webcam; background stays empty
+- [x] Subject mask pipeline on the GPU (keyed per source sample in the prepare pass, stored in the
+      analysis alpha): background **empty** (spaces, also in text export) or **dimmed**; rain falls
+      behind the subject; edge softness, invert
+- [x] Non-AI keys: brightness key, color key (green screen; color picker with eyedropper),
+      transparent-PNG alpha — images, video and webcam
+- [x] "Glowing figure" preset (ref 02) draws only the subject
+- [ ] AI background removal (local model) for images, video and webcam — **blocked: needs a model
+      download, see "Waiting for Daniel"**
 
 ### M8 — Release
 - [ ] README with screenshots
@@ -115,6 +122,12 @@ Windows 11, Ryzen 7 9800X3D, 32 GB RAM, RTX 5070 Ti 16 GB (240 Hz main monitor);
 Firefox 162; desktop app in WebView2 159. Test media: `reference/` images, `npm run gen:test-media`.
 
 ## 5. Waiting for Daniel
+- **AI subject detection (M7):** needs model weights from the internet, which I did not download
+  without your OK. Recommended: MediaPipe *Selfie / Image Segmenter* (Apache-2.0, ~0.5–3 MB `.tflite`,
+  runs on the GPU in the browser) via `@mediapipe/tasks-vision`; the model file would be shipped
+  inside the app (no download at runtime, stays 100 % local). Alternative for any object (not only
+  people): RMBG / MODNet via `onnxruntime-web` (larger, ~7–45 MB, check the model license). Tell me
+  which one (or "MediaPipe") and that I may download it; the mask plugs into the existing pipeline.
 - Try **Export → Video** once with the webcam (the camera permission prompt needs you; the recording
   path itself is tested).
 - Upload to GitHub (private): create an empty repo, then `git remote add origin …` + `git push -u origin main`.

@@ -48,6 +48,8 @@ export const BUILTIN_PRESETS: readonly BuiltinPreset[] = [
       adjust: { columns: 110, contrast: 1.2, gamma: 1.6, exposure: 1.2 },
       color: { mode: 'mono', foreground: '#f4f4f4', background: '#000000', transparent: false },
       bloom: { enabled: true, strength: 1.6, radius: 0.75, threshold: 0.3 },
+      // "Only the subject is drawn": the dark background stays empty.
+      subject: { mode: 'luma', threshold: 0.06, softness: 0.03, background: 'empty' },
     },
   },
   {

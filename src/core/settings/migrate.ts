@@ -22,6 +22,7 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
   characters: { mode: ['ramp', 'braille', 'halfBlocks'], charset: CHARSETS },
   color: { mode: ['mono', 'gradient', 'original'] },
   rain: { direction: ['down', 'up', 'left', 'right'], charset: CHARSETS },
+  subject: { mode: ['off', 'luma', 'color', 'alpha'], background: ['empty', 'dimmed'] },
   flow: {
     direction: ['right', 'left', 'down', 'up', 'diagonal', 'radial'],
     wave: ['sine', 'triangle', 'sawtooth'],
@@ -58,5 +59,6 @@ export function migrateSettings(raw: unknown): RenderSettings {
     rain: mergeSection(d.rain, raw.rain, 'rain'),
     bloom: mergeSection(d.bloom, raw.bloom, 'bloom'),
     flow: mergeSection(d.flow, raw.flow, 'flow'),
+    subject: mergeSection(d.subject, raw.subject, 'subject'),
   };
 }

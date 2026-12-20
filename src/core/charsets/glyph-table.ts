@@ -17,6 +17,8 @@ export interface GlyphTable {
   brailleStart: number;
   /** Start of the 4 half-block glyphs [space, ▀, ▄, █], or −1 if absent. */
   halfStart: number;
+  /** A guaranteed blank glyph (space) — used for background cells in subject-only mode. */
+  blankIndex: number;
   /** Stable identity for caching atlases. */
   key: string;
 }
@@ -54,6 +56,9 @@ export function buildGlyphTable(settings: RenderSettings): GlyphTable {
 
   const brailleStart = characters.mode === 'braille' ? add(allBrailleGlyphs()) : -1;
   const halfStart = characters.mode === 'halfBlocks' ? add(HALF_BLOCK_GLYPHS) : -1;
+  // Reuse an existing space if there is one, otherwise add one.
+  const space = glyphs.indexOf(' ');
+  const blankIndex = space >= 0 ? space : add([' ']);
 
   return {
     glyphs,
@@ -63,6 +68,7 @@ export function buildGlyphTable(settings: RenderSettings): GlyphTable {
     rainCount,
     brailleStart,
     halfStart,
+    blankIndex,
     key: glyphs.join('\u0000'),
   };
 }

@@ -14,7 +14,13 @@ struct Cell {
   float bright;
   vec4 bg;
   float lum;
+  float keep;  // subject-only: brightness factor of the image glyph (dimmed background)
 };
+
+// Background cells are left out entirely ("empty") instead of being dimmed.
+bool subjectEmpty() {
+  return uint(P.subject.x) != 0u && P.subjectB.y == 0u;
+}
 
 // Brightness that picks the glyph: inverted on request, plus the Intensity density bias.
 float subLum(vec4 c) {
@@ -42,9 +48,14 @@ vec4 loadA(uint x, uint y) {
 
 Cell imageCell(uint cx, uint cy) {
   Cell o;
+  o.glyph = 0u;
   o.flags = 0u;
+  o.fg = vec3(0.0);
   o.bright = 1.0;
   o.bg = vec4(0.0);
+  o.lum = 0.0;
+  o.keep = 1.0;
+  bool empty = subjectEmpty();
   uint mode = P.modes.x;
   bool original = P.modes.y == COLOR_ORIGINAL;
   float threshold = P.adjustB.y;
@@ -55,11 +66,14 @@ Cell imageCell(uint cx, uint cy) {
     vec3 sum = vec3(0.0);
     vec3 litSum = vec3(0.0);
     float lsum = 0.0;
+    float msum = 0.0;
     for (uint r = 0u; r < 4u; r++) {
       for (uint c = 0u; c < 2u; c++) {
         uvec2 p = uvec2(cx * 2u + c, cy * 4u + r);
         vec4 t = loadA(p.x, p.y);
-        float l = subLum(t);
+        float m = t.a;
+        msum += m;
+        float l = (empty && m < 0.5) ? 0.0 : subLum(t);
         lsum += l;
         sum += t.rgb;
         if (l > threshold + 0.6 * ditherAt(p)) {
@@ -71,18 +85,31 @@ Cell imageCell(uint cx, uint cy) {
     }
     o.glyph = P.glyphB.x + bits;
     o.lum = lsum / 8.0;
+    o.keep = empty ? 1.0 : mix(P.keyColor.w, 1.0, msum / 8.0);
     vec3 avg = lit > 0u ? litSum / float(lit) : sum / 8.0;
     o.fg = inkColor(avg, uvec2(cx, cy));
   } else if (mode == MODE_HALF) {
     vec4 top = loadA(cx, cy * 2u);
     vec4 bot = loadA(cx, cy * 2u + 1u);
-    float lt = subLum(top);
-    float lb = subLum(bot);
+    float mt = top.a;
+    float mb = bot.a;
+    bool outT = empty && mt < 0.5;
+    bool outB = empty && mb < 0.5;
+    float lt = outT ? 0.0 : subLum(top);
+    float lb = outB ? 0.0 : subLum(bot);
     o.lum = 0.5 * (lt + lb);
+    o.keep = empty ? 1.0 : mix(P.keyColor.w, 1.0, 0.5 * (mt + mb));
     if (original) {
-      o.glyph = P.glyphB.y + 1u;
-      o.fg = top.rgb;
-      o.bg = vec4(bot.rgb, 1.0);
+      if (outT && outB) {
+        o.glyph = P.subjectB.x;
+      } else if (outT) {
+        o.glyph = P.glyphB.y + 2u;
+        o.fg = bot.rgb;
+      } else {
+        o.glyph = P.glyphB.y + 1u;
+        o.fg = top.rgb;
+        o.bg = outB ? vec4(0.0) : vec4(bot.rgb, 1.0);
+      }
     } else {
       float tt = threshold + 0.6 * ditherAt(uvec2(cx, cy * 2u));
       float tb = threshold + 0.6 * ditherAt(uvec2(cx, cy * 2u + 1u));
@@ -94,10 +121,17 @@ Cell imageCell(uint cx, uint cy) {
     vec4 t = loadA(cx, cy);
     float l = clamp(subLum(t), 0.0, 1.0);
     o.lum = l;
+    float m = t.a;
     uint n = max(P.glyphA.y, 1u);
     float ld = clamp(l + ditherAt(uvec2(cx, cy)) / float(n), 0.0, 1.0);
     o.glyph = P.glyphA.x + min(n - 1u, uint(floor(ld * float(n))));
     o.fg = inkColor(t.rgb, uvec2(cx, cy));
+    if (empty && m < 0.5) {
+      o.glyph = P.subjectB.x;
+      o.lum = 0.0;
+    } else if (!empty) {
+      o.keep = mix(P.keyColor.w, 1.0, m);
+    }
   }
   return o;
 }
@@ -161,6 +195,11 @@ void main() {
       o.bright = presence;
       o.bg = o.bg * presence;
     }
+  }
+
+  if ((o.flags & CELL_MIRROR) == 0u) {
+    o.bright *= o.keep;
+    o.bg *= o.keep;
   }
 
   outCell = uvec4(

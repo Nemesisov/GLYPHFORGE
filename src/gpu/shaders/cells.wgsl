@@ -15,6 +15,13 @@ struct Cell {
   bright: f32,
   bg: vec4f,
   lum: f32,
+  // Subject-only: brightness factor for this cell's image glyph (dimmed background), 1 = full.
+  keep: f32,
+}
+
+// Background cells are left out entirely ("empty") instead of being dimmed.
+fn subjectEmpty() -> bool {
+  return u32(P.subject.x) != 0u && P.subjectB.y == 0u;
 }
 
 // Brightness that picks the glyph: inverted on request, plus the Intensity density bias.
@@ -52,6 +59,8 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
   o.flags = 0u;
   o.bright = 1.0;
   o.bg = vec4f(0.0);
+  o.keep = 1.0;
+  let empty = subjectEmpty();
   let mode = P.modes.x;
   let original = P.modes.y == COLOR_ORIGINAL;
   let threshold = P.adjustB.y;
@@ -62,11 +71,14 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
     var sum = vec3f(0.0);
     var litSum = vec3f(0.0);
     var lsum = 0.0;
+    var msum = 0.0;
     for (var r = 0u; r < 4u; r++) {
       for (var c = 0u; c < 2u; c++) {
         let p = vec2u(cx * 2u + c, cy * 4u + r);
         let t = textureLoad(analysis, p, 0);
-        let l = subLum(t);
+        let m = t.a;
+        msum += m;
+        let l = select(subLum(t), 0.0, empty && m < 0.5);
         lsum += l;
         sum += t.rgb;
         if (l > threshold + 0.6 * ditherAt(p)) {
@@ -78,18 +90,31 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
     }
     o.glyph = P.glyphB.x + bits;
     o.lum = lsum / 8.0;
+    o.keep = select(mix(P.keyColor.w, 1.0, msum / 8.0), 1.0, empty);
     let avg = select(sum / 8.0, litSum / f32(max(lit, 1u)), lit > 0u);
     o.fg = inkColor(avg, vec2u(cx, cy));
   } else if (mode == MODE_HALF) {
     let top = textureLoad(analysis, vec2u(cx, cy * 2u), 0);
     let bot = textureLoad(analysis, vec2u(cx, cy * 2u + 1u), 0);
-    let lt = subLum(top);
-    let lb = subLum(bot);
+    let mt = top.a;
+    let mb = bot.a;
+    let outT = empty && mt < 0.5;
+    let outB = empty && mb < 0.5;
+    let lt = select(subLum(top), 0.0, outT);
+    let lb = select(subLum(bot), 0.0, outB);
     o.lum = 0.5 * (lt + lb);
+    o.keep = select(mix(P.keyColor.w, 1.0, 0.5 * (mt + mb)), 1.0, empty);
     if (original) {
-      o.glyph = P.glyphB.y + 1u; // ▀ : fg = top half, bg = bottom half
-      o.fg = top.rgb;
-      o.bg = vec4f(bot.rgb, 1.0);
+      if (outT && outB) {
+        o.glyph = P.subjectB.x;
+      } else if (outT) {
+        o.glyph = P.glyphB.y + 2u; // ▄ : bottom half only
+        o.fg = bot.rgb;
+      } else {
+        o.glyph = P.glyphB.y + 1u; // ▀ : fg = top half, bg = bottom half
+        o.fg = top.rgb;
+        o.bg = select(vec4f(bot.rgb, 1.0), vec4f(0.0), outB);
+      }
     } else {
       let tt = threshold + 0.6 * ditherAt(vec2u(cx, cy * 2u));
       let tb = threshold + 0.6 * ditherAt(vec2u(cx, cy * 2u + 1u));
@@ -100,11 +125,18 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
   } else {
     let t = textureLoad(analysis, vec2u(cx, cy), 0);
     let l = clamp(subLum(t), 0.0, 1.0);
+    let m = t.a;
     o.lum = l;
     let n = max(P.glyphA.y, 1u);
     let ld = clamp(l + ditherAt(vec2u(cx, cy)) / f32(n), 0.0, 1.0);
     o.glyph = P.glyphA.x + min(n - 1u, u32(floor(ld * f32(n))));
     o.fg = inkColor(t.rgb, vec2u(cx, cy));
+    if (empty && m < 0.5) {
+      o.glyph = P.subjectB.x;
+      o.lum = 0.0;
+    } else if (!empty) {
+      o.keep = mix(P.keyColor.w, 1.0, m);
+    }
   }
   return o;
 }
@@ -180,6 +212,11 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
       o.bright = presence;
       o.bg = o.bg * presence;
     }
+  }
+
+  if ((o.flags & CELL_MIRROR) == 0u) {
+    o.bright *= o.keep;
+    o.bg *= o.keep;
   }
 
   cells[i] = vec4u(

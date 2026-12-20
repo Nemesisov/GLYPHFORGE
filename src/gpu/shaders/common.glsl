@@ -1,5 +1,5 @@
 // Shared declarations for every GLYPHFORGE GLSL ES 3.00 pass (WebGL2 fallback).
-// Uniform block layout must match src/gpu/params.ts and common.wgsl (24 × vec4, std140).
+// Uniform block layout must match src/gpu/params.ts and common.wgsl (27 × vec4, std140).
 // Texel row 0 of every offscreen texture = top of the image (same as WebGPU); only the final
 // composite to the canvas flips Y.
 
@@ -28,6 +28,9 @@ layout(std140) uniform Params {
   vec4 gradHigh;
   vec4 look;       // density bias (Intensity), flow amount, flow phase 0..1, flow scale
   vec4 flow;       // flow direction id, flow wave id, -, -
+  vec4 subject;    // mode (0 off, 1 luma, 2 color, 3 alpha), threshold / tolerance, softness, invert
+  vec4 keyColor;   // key color rgb, background dim
+  uvec4 subjectB;  // blank glyph index, background mode (0 empty, 1 dimmed), -, -
 } P;
 
 const uint MODE_RAMP = 0u;
@@ -76,6 +79,19 @@ float flowWave(float x) {
 float gradientPos(float l, uvec2 cell) {
   if (P.look.y <= 0.0) return l;
   return mix(l, flowWave(flowPos(cell) * P.look.w - P.look.z), P.look.y);
+}
+
+// Subject mask of one source sample (original colors, before adjustments): 1 = subject,
+// 0 = background; always 1 when off. Averaged into the analysis alpha by the prepare pass.
+float subjectMask(vec4 c) {
+  uint mode = uint(P.subject.x);
+  if (mode == 0u) return 1.0;
+  float v = c.a;
+  if (mode == 1u) v = luma(c.rgb);
+  else if (mode == 2u) v = distance(c.rgb, P.keyColor.rgb) * 0.57735027;
+  float s = P.subject.z;
+  float m = smoothstep(P.subject.y - s, P.subject.y + s, v);
+  return P.subject.w > 0.5 ? 1.0 - m : m;
 }
 
 // Ordered-dither threshold offset in [-0.5, 0.5) from a 4x4 Bayer matrix.
