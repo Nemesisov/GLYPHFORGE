@@ -158,7 +158,7 @@ GLYPHFORGE/
 | # | Milestone | Delivers | Status |
 |---|---|---|---|
 | M0 | Kickoff | env check, git, PLAN.md, scaffold (Vite/React/TS/Vitest/ESLint/Prettier) | ✅ |
-| **M1** | **GPU performance prototype + decision gate** | WebGPU + WebGL2 core pipeline (prepare → cells → glyph atlas → bloom), matrix rain on GPU, sources: image / video / webcam (4K request) / synthetic 4K, braille mode, performance panel (backend, GPU name, FPS, per-stage GPU timings), built-in benchmark, 4K hardware video export (WebCodecs + mediabunny). Measure Chrome/Edge/Firefox on Windows (RTX 5070 Ti + AMD iGPU) and Linux. **Decide web vs. Tauri**, log in DECISIONS/BENCHMARKS. | 🔄 |
+| **M1** | **GPU performance prototype + decision gate** | WebGPU + WebGL2 core pipeline (prepare → cells → glyph atlas → bloom), matrix rain on GPU, sources: image / video / webcam (4K request) / synthetic 4K, braille mode, performance panel (backend, GPU name, FPS, per-stage GPU timings), built-in benchmark, 4K hardware video export (WebCodecs + mediabunny). Measure Chrome/Edge/Firefox on Windows (RTX 5070 Ti + AMD iGPU) and Linux. **Decide web vs. Tauri**, log in DECISIONS/BENCHMARKS. | ✅ Windows (decision: web, provisional) — Linux + iGPU numbers pending |
 | M2 | App shell & UX foundation | layout (top bar, left sections, canvas zoom/pan/fit/100 %, right effect stack), slider component, theme, i18n, store + undo/redo, autosave, share URL, shortcuts overlay, onboarding, DnD hint | ☐ |
 | M3 | Input | all image formats (incl. animated GIF, TIFF, HEIC, PSD, SVG, ICO), video with timeline, webcam, paste, URL, EXIF, huge images, errors | ☐ |
 | M4 | Characters & fonts | all charset presets, custom, density auto-sort, words mode, edge-aware, charset mixing, invert, fonts (bundled + upload, weight, spacing, line height, aspect) | ☐ |
@@ -174,19 +174,22 @@ GLYPHFORGE/
 
 ### M1 detailed scope (performance prototype)
 - [x] Scaffold: Vite 8 + React 19 + TS 6 strict + Vitest + ESLint + Prettier, `npm run build/test/lint` green
-- [ ] Backend detection WebGPU → WebGL2 → CPU, `powerPreference: "high-performance"`, adapter info
-- [ ] WebGPU pipeline: prepare (scale + basic adjustments + luminance) → cell pass (ramp lookup, mono/original color) → glyph-atlas raster → bloom → present
-- [ ] Braille (2×4) and half-block (1×2) sub-cell modes in the cell pass
-- [ ] Matrix rain: compute-updated stream state, head color, trail fade, mutation, settle-into-image
-- [ ] Zero-copy video/webcam via `importExternalTexture` + `requestVideoFrameCallback`
-- [ ] Synthetic 4K/1080p animated test source (no webcam needed) + ffmpeg-generated test clips
-- [ ] WebGL2 implementation of the same passes
-- [ ] Performance panel: backend, GPU name, FPS, per-stage GPU ms (timestamp queries), resolution
-- [ ] Benchmark button: suite (1080p image @200 cols, 1080p/4K video @160/240 cols, braille, rain+glow on/off), uncapped timing, Markdown/JSON report
-- [ ] 4K export: GPU render at 3840×2160 → VideoFrame → VideoEncoder (`prefer-hardware`, H.264/VP9/AV1 probe) → mediabunny MP4/WebM; export speed (× real-time) measured
-- [ ] Unit tests: luminance mapping, ramp lookup, density sort basics
-- [ ] Results in docs/BENCHMARKS.md for Chrome, Edge, Firefox (Windows); Linux numbers from Daniel
-- [ ] Decision logged in docs/DECISIONS.md
+- [x] Backend detection WebGPU → WebGL2 (CPU fallback → M2), `powerPreference: "high-performance"`, adapter info
+- [x] WebGPU pipeline: prepare (scale + basic adjustments + luminance) → cell pass (ramp lookup, mono/original color) → glyph-atlas raster → bloom → present
+- [x] Braille (2×4) and half-block (1×2) sub-cell modes in the cell pass
+- [x] Matrix rain: compute-updated stream state, head color, trail fade, mutation, settle-into-image
+- [x] Zero-copy video/webcam via `importExternalTexture` (verified 4K60 H.264, 0 dropped frames)
+- [ ] `requestVideoFrameCallback` to skip `prepare` when the video has no new frame (optimization → M3)
+- [x] Synthetic 4K/1080p animated test source (no webcam needed) + ffmpeg-generated test clips
+- [x] WebGL2 implementation of the same passes
+- [x] Performance panel: backend, GPU name, FPS, per-stage GPU ms (timestamp queries), resolution
+- [x] Benchmark button: suite (1080p image @200 cols, 1080p/4K video @160/240 cols, braille, rain+glow on/off), uncapped timing, Markdown/JSON report
+- [x] 4K export: GPU render at 3840×2160 → VideoFrame → VideoEncoder (`prefer-hardware`, H.264/VP9/AV1 probe) → mediabunny MP4/WebM; export speed (× real-time) measured
+- [x] Unit tests: luminance mapping, ramp lookup (density sort → M4)
+- [x] Results in docs/BENCHMARKS.md for Chrome, Edge, Firefox (Windows, RTX 5070 Ti, WebGPU + WebGL2)
+- [ ] Linux numbers from Daniel (docs/TESTING-LINUX.md) and AMD iGPU numbers (needs Windows graphics setting "Power saving" for Chrome)
+- [ ] Real 4K webcam test (needs camera permission on Daniel's machine)
+- [x] Decision logged in docs/DECISIONS.md (provisional until the Linux numbers are in)
 
 ---
 
@@ -202,49 +205,49 @@ GLYPHFORGE/
 ### §1 Tech stack
 - [ ] 1.1 Vite + TypeScript strict + React (M0)
 - [ ] 1.2 Zustand state with undo/redo history (M2)
-- [ ] 1.3 GPU-first rendering & processing; CPU only as fallback (M1)
+- [x] 1.3 GPU-first rendering & processing; CPU only as fallback (M1)
 - [ ] 1.4 Remaining CPU work in Web Workers / OffscreenCanvas; UI never freezes (M1–M9)
 - [ ] 1.5 100 % local: no backend, no uploads, no tracking (all; verified M13)
 - [ ] 1.6 Platform-agnostic core; file I/O via `src/platform` adapter (M2)
 
 ### §1A GPU performance
-- [ ] 1A.1 WebGPU primary backend with WGSL compute shaders (M1)
-- [ ] 1A.2 GPU: scaling (M1)
+- [x] 1A.1 WebGPU primary backend with WGSL compute shaders (M1)
+- [x] 1A.2 GPU: scaling (M1)
 - [ ] 1A.3 GPU: color adjustments (M1 basic, M5 full)
-- [ ] 1A.4 GPU: luminance (M1)
+- [x] 1A.4 GPU: luminance (M1)
 - [ ] 1A.5 GPU: levels / gamma (M5)
 - [ ] 1A.6 GPU: Sobel edge detection (M4)
 - [ ] 1A.7 GPU: blur / sharpen (M5)
 - [ ] 1A.8 GPU: ordered / Bayer / blue-noise dithering (M5)
 - [ ] 1A.9 GPU: mask application (M8)
-- [ ] 1A.10 GPU: cell averaging (M1)
-- [ ] 1A.11 GPU: character selection (M1)
-- [ ] 1A.12 GPU: glyph-atlas rendering (M1)
-- [ ] 1A.13 GPU: glow / bloom (M1)
+- [x] 1A.10 GPU: cell averaging (M1)
+- [x] 1A.11 GPU: character selection (M1)
+- [x] 1A.12 GPU: glyph-atlas rendering (M1)
+- [x] 1A.13 GPU: glow / bloom (M1)
 - [ ] 1A.14 GPU: CRT / glitch post effects (M6)
-- [ ] 1A.15 GPU: matrix rain simulation with stream state in GPU buffers (M1)
+- [x] 1A.15 GPU: matrix rain simulation with stream state in GPU buffers (M1)
 - [ ] 1A.16 Error diffusion: GPU wavefront variant + exact CPU worker version as option (M5)
-- [ ] 1A.17 WebGL2 fallback with the same features (M1 core, each later milestone keeps parity)
+- [ ] 1A.17 WebGL2 fallback with the same features (M1 core, each later milestone keeps parity) — M1 core ✓ verified
 - [ ] 1A.18 Canvas2D as last-resort fallback (M2)
-- [ ] 1A.19 `powerPreference: "high-performance"` (M1)
-- [ ] 1A.20 Zero-copy video path (WebCodecs / importExternalTexture); no CPU readback in live loop; readback only for text export (M1)
+- [x] 1A.19 `powerPreference: "high-performance"` (M1)
+- [x] 1A.20 Zero-copy video path (WebCodecs / importExternalTexture); no CPU readback in live loop; readback only for text export (M1)
 - [ ] 1A.21 AI background removal on GPU (ORT WebGPU EP / transformers.js), per frame for video/webcam if possible (M8)
-- [ ] 1A.22 Hardware video export: VideoEncoder `prefer-hardware`, H.264 / VP9 / AV1 (M1 prototype, M9 full)
-- [ ] 1A.23 Full-res export rendering on GPU (8K images, 4K video) (M1 video, M9 images)
-- [ ] 1A.24 Performance panel: GPU name + backend (WebGPU/WebGL2/CPU) (M1)
-- [ ] 1A.25 Performance panel: FPS + frame time per pipeline stage (GPU timestamp queries) (M1)
+- [ ] 1A.22 Hardware video export: VideoEncoder `prefer-hardware`, H.264 / VP9 / AV1 (M1 prototype, M9 full) — M1 prototype ✓ (H.264 + AV1 hardware, 4K60 2.2–2.4× real time)
+- [ ] 1A.23 Full-res export rendering on GPU (8K images, 4K video) (M1 video, M9 images) — 4K video ✓
+- [x] 1A.24 Performance panel: GPU name + backend (WebGPU/WebGL2/CPU) (M1)
+- [x] 1A.25 Performance panel: FPS + frame time per pipeline stage (GPU timestamp queries) (M1)
 - [ ] 1A.26 Performance panel: VRAM-friendly quality setting (M2)
-- [ ] 1A.27 Performance panel: built-in benchmark button (M1)
+- [x] 1A.27 Performance panel: built-in benchmark button (M1)
 
 ### §1B Decision gate & desktop
-- [ ] 1B.1 Milestone 1 prototype: GPU pipeline + matrix rain + live webcam 4K source → 240 columns + 4K video export (M1)
-- [ ] 1B.2 Measured in Chrome/Edge and Firefox on Windows and Linux (M1)
-- [ ] 1B.3 Decision web vs. desktop recorded with numbers (DECISIONS.md + BENCHMARKS.md) (M1)
+- [ ] 1B.1 Milestone 1 prototype: GPU pipeline + matrix rain + live webcam 4K source → 240 columns + 4K video export (M1) — all ✓ except a real 4K webcam test (needs Daniel's camera permission; synthetic 4K source used)
+- [ ] 1B.2 Measured in Chrome/Edge and Firefox on Windows and Linux (M1) — Windows ✓, Linux pending (docs/TESTING-LINUX.md)
+- [x] 1B.3 Decision web vs. desktop recorded with numbers (DECISIONS.md + BENCHMARKS.md) (M1)
 - [ ] 1B.4 Tauri 2 desktop app for Windows + Linux (bonus if web passes, only target if not) (M12)
 - [ ] 1B.5 Desktop: move what the webview can't do to Rust (wgpu, FFmpeg HW encoders NVENC/AMF/QSV/VAAPI, native dialogs, DnD, multi-core batch) as needed (M12)
 - [ ] 1B.6 Linux WebKitGTK without WebGPU → render path via native wgpu (M12)
 - [ ] 1B.7 Installers: Windows .exe/.msi, Linux .deb + AppImage (M12)
-- [ ] 1B.8 Vitest unit tests: luminance mapping (M1)
+- [x] 1B.8 Vitest unit tests: luminance mapping (M1)
 - [ ] 1B.9 Vitest unit tests: charset sorting (M4)
 - [ ] 1B.10 Vitest unit tests: dithering (M5)
 - [ ] 1B.11 Vitest unit tests: text export (M9)
@@ -263,7 +266,7 @@ GLYPHFORGE/
 - [ ] 2.9 TIFF (UTIF) (M3)
 - [ ] 2.10 HEIC / HEIF (M3)
 - [ ] 2.11 PSD flattened (ag-psd) (M3)
-- [ ] 2.12 Video MP4 / WebM / MOV, live frame by frame with timeline (M1 prototype, M3 full)
+- [ ] 2.12 Video MP4 / WebM / MOV, live frame by frame with timeline (M1 prototype, M3 full) — M1 prototype ✓ (MP4 H.264 1080p/4K)
 - [ ] 2.13 EXIF orientation respected (M3)
 - [ ] 2.14 Huge images: downscaled preview, full quality on export (M3)
 - [ ] 2.15 Clear error message for unsupported files (M3)
@@ -285,7 +288,7 @@ GLYPHFORGE/
 - [ ] 3.14 Background area: animated matrix rain behind the subject (M8)
 
 ### §4 Character sets & fonts
-- [ ] 4.1 Preset: Standard ramp (M1)
+- [x] 4.1 Preset: Standard ramp (M1)
 - [ ] 4.2 Preset: Detailed (70 chars) (M4)
 - [ ] 4.3 Preset: Simple (10 chars) (M4)
 - [ ] 4.4 Preset: Letters only (M4)
@@ -294,8 +297,8 @@ GLYPHFORGE/
 - [ ] 4.7 Preset: Binary (0 1) (M4)
 - [ ] 4.8 Preset: Hex (M4)
 - [ ] 4.9 Preset: Blocks ░▒▓█ (M4)
-- [ ] 4.10 Preset: Half-blocks ▀▄ (doubles vertical resolution) (M1 math, M4 UI)
-- [ ] 4.11 Preset: Braille ⠁…⣿ 2×4 sub-pixel (M1)
+- [ ] 4.10 Preset: Half-blocks ▀▄ (doubles vertical resolution) (M1 math, M4 UI) — M1 math ✓
+- [x] 4.11 Preset: Braille ⠁…⣿ 2×4 sub-pixel (M1)
 - [ ] 4.12 Preset: Box drawing (M4)
 - [ ] 4.13 Preset: Katakana (Matrix style) (M1 for rain, M4 preset)
 - [ ] 4.14 Preset: Dots / Stipple · • ● (reference 1 look) (M4)
@@ -311,15 +314,15 @@ GLYPHFORGE/
 - [ ] 4.24 Font weight (M4)
 - [ ] 4.25 Character spacing (M4)
 - [ ] 4.26 Line height (M4)
-- [ ] 4.27 Auto aspect-ratio correction for non-square cells (M1 basic, M4 full)
+- [ ] 4.27 Auto aspect-ratio correction for non-square cells (M1 basic, M4 full) — M1 basic ✓
 
 ### §5 Adjustments & Intensity
 - [ ] 5.1 Master "Intensity" slider 0–200 %, prominent at top (M5)
 - [ ] 5.2 Intensity drives mapping contrast + character density + glow strength together (M5)
 - [ ] 5.3 Intensity tooltip documents exactly what it does (M5)
-- [ ] 5.4 Resolution (columns / cell size) (M1)
-- [ ] 5.5 Brightness (M1)
-- [ ] 5.6 Contrast (M1)
+- [x] 5.4 Resolution (columns / cell size) (M1)
+- [x] 5.5 Brightness (M1)
+- [x] 5.6 Contrast (M1)
 - [ ] 5.7 Gamma (M5)
 - [ ] 5.8 Exposure (M5)
 - [ ] 5.9 Levels (black / white point) (M5)
@@ -344,8 +347,8 @@ GLYPHFORGE/
 - [ ] 5.28 Before/after split-view slider over the canvas (M5)
 
 ### §6 Color, palettes, background, post effects
-- [ ] 6.1 Color mode: monochrome (M1)
-- [ ] 6.2 Color mode: original image colors per character (M1)
+- [x] 6.1 Color mode: monochrome (M1)
+- [x] 6.2 Color mode: original image colors per character (M1)
 - [ ] 6.3 Color mode: gradient map (M6)
 - [ ] 6.4 Color mode: duotone (M6)
 - [ ] 6.5 Color mode: tritone (M6)
@@ -366,7 +369,7 @@ GLYPHFORGE/
 - [ ] 6.20 Background: vignette (M6)
 - [ ] 6.21 Background: CRT curvature (M6)
 - [ ] 6.22 Background: animated matrix rain (M7)
-- [ ] 6.23 Post: glow / bloom with strength, radius, threshold (M1)
+- [x] 6.23 Post: glow / bloom with strength, radius, threshold (M1)
 - [ ] 6.24 Post: chromatic aberration (M6)
 - [ ] 6.25 Post: RGB split (M6)
 - [ ] 6.26 Post: scanlines (M6)
@@ -375,12 +378,12 @@ GLYPHFORGE/
 - [ ] 6.29 Post: pixel / JPEG glitch (+ block displacement for reference 3) (M6)
 
 ### §7 Animation
-- [ ] 7.1 Matrix rain: falling streams, bright head (own color), fading trail in gradient color (M1)
-- [ ] 7.2 Rain reveals the image: inside the subject glyphs settle / stay brighter (M1 basic, M8 with mask)
-- [ ] 7.3 Rain controls: speed, stream density, trail length, mutation rate (M1)
+- [x] 7.1 Matrix rain: falling streams, bright head (own color), fading trail in gradient color (M1)
+- [ ] 7.2 Rain reveals the image: inside the subject glyphs settle / stay brighter (M1 basic, M8 with mask) — M1 basic ✓
+- [x] 7.3 Rain controls: speed, stream density, trail length, mutation rate (M1)
 - [ ] 7.4 Rain controls: head color, trail color gradient (M7)
 - [ ] 7.5 Rain controls: direction down / up / left / right (M7)
-- [ ] 7.6 Rain controls: "settle into image" amount (M1)
+- [x] 7.6 Rain controls: "settle into image" amount (M1)
 - [ ] 7.7 Color gradient flow: directions, speed, wave shape, loop (M7)
 - [ ] 7.8 Decode / scramble reveal (M7)
 - [ ] 7.9 Typewriter (M7)
@@ -417,7 +420,7 @@ GLYPHFORGE/
 - [ ] 8.17 WEBP (M9)
 - [ ] 8.18 SVG — real text or vector paths (M9)
 - [ ] 8.19 GIF animation (M9)
-- [ ] 8.20 MP4 (WebCodecs + muxer) (M1 prototype, M9)
+- [ ] 8.20 MP4 (WebCodecs + muxer) (M1 prototype, M9) — M1 prototype ✓
 - [ ] 8.21 WebM (WebCodecs + muxer) (M9)
 - [ ] 8.22 MediaRecorder fallback (M9)
 - [ ] 8.23 PNG sequence (ZIP) (M9)
@@ -446,7 +449,7 @@ GLYPHFORGE/
 - [ ] 9.17 Autosave session (localStorage / IndexedDB) (M2)
 - [ ] 9.18 Share settings via URL (M2)
 - [ ] 9.19 Keyboard shortcuts overlay (`?`) (M2)
-- [ ] 9.20 FPS / performance indicator (M1)
+- [x] 9.20 FPS / performance indicator (M1)
 - [ ] 9.21 Onboarding hints on first visit (M2)
 - [ ] 9.22 Drag-and-drop hint on empty canvas (M2)
 - [ ] 9.23 Fully responsive (tablet usable) (M10)
@@ -488,12 +491,14 @@ GLYPHFORGE/
 ## 6. Extra features (beyond the spec)
 - [ ] E1 "Squares / pixels" charset (▪ ■ ◼ █) for the white-square look of reference 3
 - [ ] E2 Text overlay lines with mirror/flip (reference 3's mirrored log lines), part of the banner tool
-- [ ] E3 Uncapped GPU benchmark mode (not limited by monitor refresh) + copyable Markdown results row
-- [ ] E4 "Prefer integrated GPU" switch to test iGPU performance on dual-GPU machines
-- [ ] E5 Procedural braille / dot rendering (crisp dots independent of font coverage)
+- [x] E3 Uncapped GPU benchmark mode (not limited by monitor refresh) + copyable Markdown results row
+- [ ] E4 "Prefer integrated GPU" switch to test iGPU performance on dual-GPU machines — UI exists (GPU preference); Chrome/Edge on Windows ignore it (one GPU per browser, chosen by Windows), works where the browser honors `powerPreference`
+- [x] E5 Procedural braille / dot rendering (crisp dots independent of font coverage)
 - [ ] E6 Seeded randomness → reproducible animations and exports
 - [ ] E7 Command palette (Ctrl+K) for every action and preset
 - [ ] E8 Self-contained animated HTML export (plays the ASCII animation in any browser)
 - [ ] E9 Offline install as PWA (service worker), fits "100 % local"
 - [ ] E10 Copy rendered image to clipboard
 - [ ] E11 Audio-file reactive mode (beat from a loaded track, not only microphone)
+- [x] E12 Unattended benchmark `/?bench=auto` (dev only) — results saved to `bench-results/` by the dev server, for browsers/machines without test automation
+- [x] E13 ffmpeg test-clip generator `npm run gen:test-media` (1080p/4K, 30/60 fps, H.264 + VP9)
