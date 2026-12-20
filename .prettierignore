@@ -4,5 +4,8 @@ node_modules
 reference
 test-media
 src-tauri/target
+src-tauri/gen
 package-lock.json
 *.md
+.claude
+_setup

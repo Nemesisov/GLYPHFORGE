@@ -25,6 +25,11 @@ if (probe.status !== 0) {
   );
   process.exit(1);
 }
+if (!existsSync(image)) {
+  console.error(`Source image not found: ${image}`);
+  console.error('Copy the reference images into reference/ first.');
+  process.exit(1);
+}
 mkdirSync(outDir, { recursive: true });
 
 const clips = [
