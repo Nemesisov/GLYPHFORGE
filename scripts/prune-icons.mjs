@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * `tauri icon` also writes Android, iOS and Microsoft Store variants. GLYPHFORGE ships for Windows
- * and Linux only (PROMPT.md §1B), so those are removed after `npm run tauri:icons`.
+ * `tauri icon` also writes Android, iOS, macOS (.icns) and Microsoft Store variants. GLYPHFORGE
+ * ships for Windows only, so those are removed after `npm run tauri:icons`.
  */
 import { readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -13,7 +13,8 @@ for (const name of readdirSync(dir)) {
     name === 'android' ||
     name === 'ios' ||
     /^Square\d+x\d+Logo\.png$/.test(name) ||
-    name === 'StoreLogo.png'
+    name === 'StoreLogo.png' ||
+    name === 'icon.icns'
   ) {
     rmSync(join(dir, name), { recursive: true, force: true });
   }

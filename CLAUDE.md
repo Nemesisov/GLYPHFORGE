@@ -9,7 +9,7 @@ The full specification is in **`PROMPT.md`** — it is the source of truth. Read
 ## Non-negotiable rules
 1. **UI language is English.** All user-facing strings live in `src/i18n/en.ts`. No hardcoded UI text in components.
 2. **GPU first.** Processing and rendering run on the GPU (WebGPU primary, WebGL2 fallback, CPU only as last resort). Never add a per-frame CPU readback in the live loop. Request `powerPreference: "high-performance"`.
-3. **Decision gate (PROMPT.md §1B):** Milestone 1 is a performance prototype. If the browser misses the targets in PROMPT.md §11, switch to a Tauri 2 desktop app (Windows + Linux). Record the decision and numbers in `docs/DECISIONS.md` and `docs/BENCHMARKS.md`.
+3. **Decision gate (PROMPT.md §1B):** Milestone 1 is a performance prototype. If the browser misses the targets in PROMPT.md §11, switch to a Tauri 2 desktop app (Windows only — Linux support was dropped on 2026-12-20 at Daniel's request). Record the decision and numbers in `docs/DECISIONS.md` and `docs/BENCHMARKS.md`.
 4. **Not a copy of Dither Boy** — no name, branding, layout or wording taken from it.
 5. **100 % local.** No backend, no telemetry, no uploading user images.
 6. Platform-agnostic core: processing/rendering/export code must not depend on browser-only APIs where avoidable; file I/O through an adapter (`src/platform/`).
@@ -37,4 +37,4 @@ If `.claude/commands/` does not exist yet, copy `_setup/claude/` → `.claude/` 
 - TypeScript strict, no `any` without a comment explaining why.
 - Shaders in `src/gpu/shaders/*.wgsl` (and `*.glsl` for the WebGL2 fallback), one effect per file.
 - Unit tests (Vitest) next to the core modules: `*.test.ts`.
-- The user (Daniel) is a PC technician with hardware knowledge, learning Linux; he tests on Windows and Linux Mint Debian Edition. Explain hardware/GPU-related findings clearly.
+- The user (Daniel) is a PC technician with hardware knowledge; he tests on Windows 11. Explain hardware/GPU-related findings clearly. Windows is the only target platform.

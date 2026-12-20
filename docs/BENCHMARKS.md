@@ -97,5 +97,4 @@ compensated in M9. VP9 has no hardware encoder on this GPU.
   by Windows and ignore `powerPreference`; forcing the adapter with `--use-adapter-luid` made Chrome's GPU
   process fail to start. Needs: Windows Settings → System → Display → Graphics → Chrome → "Power saving",
   then `/?bench=auto&pref=low-power`.
-- **Linux (Chrome + Firefox):** see docs/TESTING-LINUX.md.
 - **Real 4K webcam:** needs camera permission on Daniel's machine (synthetic 4K source used instead).

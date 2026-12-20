@@ -20,9 +20,7 @@ const seconds = 10;
 
 const probe = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
 if (probe.status !== 0) {
-  console.error(
-    'ffmpeg not found. Install it (Windows: winget install Gyan.FFmpeg · Linux Mint: sudo apt install ffmpeg).',
-  );
+  console.error('ffmpeg not found. Install it with: winget install Gyan.FFmpeg');
   process.exit(1);
 }
 if (!existsSync(image)) {

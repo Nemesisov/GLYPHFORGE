@@ -158,7 +158,7 @@ GLYPHFORGE/
 | # | Milestone | Delivers | Status |
 |---|---|---|---|
 | M0 | Kickoff | env check, git, PLAN.md, scaffold (Vite/React/TS/Vitest/ESLint/Prettier) | ✅ |
-| **M1** | **GPU performance prototype + decision gate** | WebGPU + WebGL2 core pipeline (prepare → cells → glyph atlas → bloom), matrix rain on GPU, sources: image / video / webcam (4K request) / synthetic 4K, braille mode, performance panel (backend, GPU name, FPS, per-stage GPU timings), built-in benchmark, 4K hardware video export (WebCodecs + mediabunny). Measure Chrome/Edge/Firefox on Windows (RTX 5070 Ti + AMD iGPU) and Linux. **Decide web vs. Tauri**, log in DECISIONS/BENCHMARKS. | ✅ Windows (decision: web, provisional) — Linux + iGPU numbers pending |
+| **M1** | **GPU performance prototype + decision gate** | WebGPU + WebGL2 core pipeline (prepare → cells → glyph atlas → bloom), matrix rain on GPU, sources: image / video / webcam (4K request) / synthetic 4K, braille mode, performance panel (backend, GPU name, FPS, per-stage GPU timings), built-in benchmark, 4K hardware video export (WebCodecs + mediabunny). Measure Chrome/Edge/Firefox on Windows (RTX 5070 Ti + AMD iGPU). **Decide web vs. Tauri**, log in DECISIONS/BENCHMARKS. | ✅ (decision: web + Windows desktop app) — iGPU numbers pending |
 | M2 | App shell & UX foundation | layout (top bar, left sections, canvas zoom/pan/fit/100 %, right effect stack), slider component, theme, i18n, store + undo/redo, autosave, share URL, shortcuts overlay, onboarding, DnD hint | ☐ |
 | M3 | Input | all image formats (incl. animated GIF, TIFF, HEIC, PSD, SVG, ICO), video with timeline, webcam, paste, URL, EXIF, huge images, errors | ☐ |
 | M4 | Characters & fonts | all charset presets, custom, density auto-sort, words mode, edge-aware, charset mixing, invert, fonts (bundled + upload, weight, spacing, line height, aspect) | ☐ |
@@ -169,7 +169,7 @@ GLYPHFORGE/
 | M9 | Export | text panel (all options, counters), ANSI/HTML/BBCode, PNG/JPG/WEBP/SVG, GIF/MP4/WebM/PNG-ZIP/JSON, terminal players, social size presets | ☐ |
 | M10 | Presets & polish | 20+ presets incl. 4 reference looks, thumbnails, save/import/export, randomize + locks, responsive, accessibility pass | ☐ |
 | M11 | Extra features (§10) | layers, paint mode, FIGlet banner, batch ZIP, webcam live mode, snapshot gallery, region settings, 4-way compare | ☐ |
-| M12 | Desktop build (Tauri 2) | Windows .exe/.msi, Linux .deb/AppImage; native fallbacks where the webview is too slow / lacks WebGPU | ◐ shell started early (window, native save, icons, installers, CI build) — native wgpu/FFmpeg open |
+| M12 | Desktop build (Tauri 2) | Windows .exe/.msi; native fallbacks where the webview is too slow (FFmpeg encoders, multi-core batch) | ◐ shell started early (window, native save, icons, installers, CI build) — native wgpu/FFmpeg open |
 | M13 | Final verification & report | /verify pass, README (setup, features, shortcuts), final report with benchmark numbers | ☐ |
 
 ### M1 detailed scope (performance prototype)
@@ -187,9 +187,9 @@ GLYPHFORGE/
 - [x] 4K export: GPU render at 3840×2160 → VideoFrame → VideoEncoder (`prefer-hardware`, H.264/VP9/AV1 probe) → mediabunny MP4/WebM; export speed (× real-time) measured
 - [x] Unit tests: luminance mapping, ramp lookup (density sort → M4)
 - [x] Results in docs/BENCHMARKS.md for Chrome, Edge, Firefox (Windows, RTX 5070 Ti, WebGPU + WebGL2)
-- [ ] Linux numbers from Daniel (docs/TESTING-LINUX.md) and AMD iGPU numbers (needs Windows graphics setting "Power saving" for Chrome)
+- [ ] AMD iGPU numbers (needs Windows graphics setting "Power saving" for Chrome) — Linux dropped 2026-12-20
 - [ ] Real 4K webcam test (needs camera permission on Daniel's machine)
-- [x] Decision logged in docs/DECISIONS.md (provisional until the Linux numbers are in)
+- [x] Decision logged in docs/DECISIONS.md
 
 ---
 
@@ -241,12 +241,12 @@ GLYPHFORGE/
 
 ### §1B Decision gate & desktop
 - [ ] 1B.1 Milestone 1 prototype: GPU pipeline + matrix rain + live webcam 4K source → 240 columns + 4K video export (M1) — all ✓ except a real 4K webcam test (needs Daniel's camera permission; synthetic 4K source used)
-- [ ] 1B.2 Measured in Chrome/Edge and Firefox on Windows and Linux (M1) — Windows ✓, Linux pending (docs/TESTING-LINUX.md)
+- [x] 1B.2 Measured in Chrome/Edge and Firefox on Windows (M1) — Linux dropped (Windows-only project since 2026-12-20)
 - [x] 1B.3 Decision web vs. desktop recorded with numbers (DECISIONS.md + BENCHMARKS.md) (M1)
-- [ ] 1B.4 Tauri 2 desktop app for Windows + Linux (bonus if web passes, only target if not) (M12) — Windows ✓ verified (WebView2 + WebGPU, benchmark, 4K export, native save, text copy); Linux build via GitHub Actions not yet run/tested
-- [ ] 1B.5 Desktop: move what the webview can't do to Rust (wgpu, FFmpeg HW encoders NVENC/AMF/QSV/VAAPI, native dialogs, DnD, multi-core batch) as needed (M12)
-- [ ] 1B.6 Linux WebKitGTK without WebGPU → render path via native wgpu (M12)
-- [ ] 1B.7 Installers: Windows .exe/.msi, Linux .deb + AppImage (M12) — Windows .exe (2.3 MB) + .msi (2.8 MB) ✓ built, .exe install verified; Linux .deb/AppImage via CI pending
+- [x] 1B.4 Tauri 2 desktop app for Windows (M12, started early) — verified: WebView2 + WebGPU, benchmark, 4K export, native save, text copy. Linux dropped
+- [ ] 1B.5 Desktop: move what the webview can't do to Rust (wgpu, FFmpeg HW encoders NVENC/AMF/QSV, native dialogs, DnD, multi-core batch) as needed (M12)
+- [x] 1B.6 ~~Linux WebKitGTK → native wgpu~~ — not needed: Linux dropped (2026-12-20)
+- [x] 1B.7 Installers: Windows .exe/.msi (M12) — .exe (2.3 MB) + .msi (2.8 MB) built, .exe install verified
 - [x] 1B.8 Vitest unit tests: luminance mapping (M1)
 - [ ] 1B.9 Vitest unit tests: charset sorting (M4)
 - [ ] 1B.10 Vitest unit tests: dithering (M5)
@@ -481,7 +481,7 @@ GLYPHFORGE/
 ---
 
 ## 5. Test setup
-- Hardware (Daniel, Windows 11): Ryzen 7 9800X3D, 32 GB RAM, **RTX 5070 Ti 16 GB** (all 3 monitors via DisplayPort: 2560×1440 @ 240 Hz, 2560×1440 @ 60 Hz, 1920×1080 @ 60 Hz) + **AMD Radeon iGPU** (no display attached — usable as "integrated graphics" test target via low-power adapter preference). Linux Mint Debian Edition (same machine / separate tests by Daniel).
+- Hardware (Daniel, Windows 11): Ryzen 7 9800X3D, 32 GB RAM, **RTX 5070 Ti 16 GB** (all 3 monitors via DisplayPort: 2560×1440 @ 240 Hz, 2560×1440 @ 60 Hz, 1920×1080 @ 60 Hz) + **AMD Radeon iGPU** (no display attached — usable as "integrated graphics" test target via low-power adapter preference).
 - Browsers on Windows: Chrome 159, Edge 159, Firefox 162.
 - Test media: the 4 reference images; `scripts/gen-test-media` uses the installed ffmpeg to make 1080p and 4K clips (H.264/VP9) into `test-media/`.
 - FPS from `requestAnimationFrame` is capped by the monitor refresh rate (60 or 240 Hz) → the benchmark also reports uncapped GPU frame time.
@@ -503,4 +503,4 @@ GLYPHFORGE/
 - [x] E12 Unattended benchmark `/?bench=auto` (dev only) — results saved to `bench-results/` by the dev server, for browsers/machines without test automation
 - [x] E13 ffmpeg test-clip generator `npm run gen:test-media` (1080p/4K, 30/60 fps, H.264 + VP9)
 - [x] E14 Desktop app started early (Tauri 2 shell, app icon, native "Save as", Windows installers) + runtime shown in the Performance panel
-- [ ] E15 GitHub Actions: CI checks + Windows/Linux installer builds on demand / on tags (written; runs once the repo is on GitHub)
+- [ ] E15 GitHub Actions: CI checks + Windows installer builds on demand / on tags (written; runs once the repo is on GitHub)

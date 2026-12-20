@@ -10,12 +10,11 @@ cmatrix-style rain, glow and (later) colour-gradient animation, and exports text
 > features (colour pickers, presets, subject-only mode, all export formats …) are still to come;
 > see [PLAN.md](PLAN.md).
 
-## Runs as
+## Runs on Windows
 
-| | Browser | Desktop app (Tauri 2) |
-|---|---|---|
-| Windows | Chrome / Edge (WebGPU), Firefox | `.exe` / `.msi` installer, runs in WebView2 (Chromium) with the same WebGPU path as Edge |
-| Linux | Chrome (WebGPU or WebGL2), Firefox | `.deb` / AppImage, runs in WebKitGTK: **WebGL2 only and no hardware video export yet** (native `wgpu` + FFmpeg are planned, Milestone 12) |
+- **Desktop app (Tauri 2):** `.exe` / `.msi` installer; runs in WebView2 (Chromium) with the same
+  WebGPU path as Edge.
+- **Browser:** Chrome / Edge (WebGPU), Firefox (WebGPU or WebGL2; no hardware video export).
 
 GPU order: WebGPU → WebGL2 → CPU (last resort). Benchmark numbers: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
@@ -36,22 +35,15 @@ COOP/COEP headers from `vite.config.ts` for precise timers).
 ### Download
 
 GitHub builds the installers for you: **Actions → "Desktop app" → Run workflow**, then
-download `glyphforge-Windows` / `glyphforge-Linux` from the finished run (about 10 minutes). Pushing a tag such as
+download `glyphforge-windows` from the finished run (about 10 minutes). Pushing a tag such as
 `v0.1.0` also creates a *draft* release with the installers attached.
 
 ### Build it yourself
 
-One-time setup:
-
-- **Windows:** [Rust](https://rustup.rs) (`winget install Rustlang.Rustup`) and the
-  Visual Studio Build Tools with the "Desktop development with C++" workload
-  (`winget install Microsoft.VisualStudio.2022.BuildTools`, then select that workload in the
-  installer). WebView2 is already part of Windows 11.
-- **Linux Mint / Debian / Ubuntu:**
-  ```bash
-  sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libssl-dev librsvg2-dev patchelf
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-  ```
+One-time setup: [Rust](https://rustup.rs) (`winget install Rustlang.Rustup`) and the Visual
+Studio Build Tools with the "Desktop development with C++" workload
+(`winget install Microsoft.VisualStudio.2022.BuildTools`, then select that workload in the
+installer). WebView2 is already part of Windows 11.
 
 Then:
 
@@ -76,7 +68,7 @@ The desktop app uses the same UI and GPU code as the browser version. Difference
 | `npm run tauri:icons` | Regenerate app icons from `src-tauri/app-icon.svg` |
 
 In dev mode, `http://localhost:5173/?bench=auto` runs the benchmark unattended and saves the result
-to `bench-results/` ([docs/TESTING-LINUX.md](docs/TESTING-LINUX.md)).
+to `bench-results/` (add `&backend=webgl2` to test the fallback).
 
 ## Project layout
 
@@ -89,7 +81,7 @@ src/export/     video export (WebCodecs + mediabunny)
 src/platform/   browser vs. desktop differences (file saving, …)
 src/ui/         React UI; all text in src/i18n/en.ts
 src-tauri/      desktop shell (Rust, Tauri 2)
-docs/           decisions, benchmarks, Linux test guide
+docs/           decisions, benchmarks
 ```
 
 Specification: [PROMPT.md](PROMPT.md) · plan and checklist: [PLAN.md](PLAN.md) ·

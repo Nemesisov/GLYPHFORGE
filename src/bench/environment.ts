@@ -25,13 +25,10 @@ export function osLabel(ua: string = navigator.userAgent): string {
   return 'Unknown OS';
 }
 
-/** Engine behind the desktop app's window: WebView2 (Chromium) on Windows, WebKitGTK on Linux. */
+/** Engine behind the desktop app's window: WebView2 (Chromium; its user agent looks like Edge). */
 export function webviewLabel(ua: string = navigator.userAgent): string {
   const edge = /Edg\/(\d+)/.exec(ua);
-  if (edge) return `WebView2 ${edge[1]}`;
-  if (/AppleWebKit/.test(ua) && /Linux/.test(ua) && !/Chrome\//.test(ua)) return 'WebKitGTK';
-  if (/AppleWebKit/.test(ua) && /Mac OS X/.test(ua)) return 'WKWebView';
-  return browserLabel(ua);
+  return edge ? `WebView2 ${edge[1]}` : browserLabel(ua);
 }
 
 /** "Chrome 159" in the browser, "Desktop app · WebView2 159" inside the Tauri app. */
