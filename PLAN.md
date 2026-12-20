@@ -35,7 +35,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 | M2 | Everyday use: undo/redo, autosave, canvas zoom, input polish | ✅ |
 | M3 | Look: Intensity, gradient colors, background, custom characters | ✅ |
 | M4 | Gradient flow animation | ✅ |
-| M5 | Real export panel: text, PNG, video | ☐ |
+| M5 | Real export panel: text, PNG, video | ✅ |
 | M6 | Presets incl. the 4 reference looks | ☐ |
 | M7 | Subject only (background removal) | ☐ |
 | M8 | Release: README screenshots, v1.0 tag, GitHub release build | ☐ |
@@ -76,9 +76,11 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 - [x] Gradient flow: colors move across the art (speed, direction incl. radial, wave shape, repeats, amount; seamless loop length shown)
 
 ### M5 — Export panel
-- [ ] Text: copy + save `.txt`
-- [ ] PNG image of the current frame (chosen resolution, transparent background option)
-- [ ] Video MP4 (H.264) from video / webcam / animation, with progress and cancel
+- [x] Text: preview, copy + save `.txt` (trim, code block, CRLF, character counter + Discord warning)
+- [x] PNG image of the current frame (1920 / 3840 / 7680 px long side, transparent background option)
+- [x] Video MP4 (H.264; also VP9 / AV1) from a video file (whole or part) / still animation (incl. one
+      seamless gradient-flow loop) / webcam (live recording), with progress and cancel. *Webcam
+      recording was tested with a live video element, not a real camera (see "Waiting for Daniel").*
 
 ### M6 — Presets
 - [ ] Built-in presets incl. the 4 reference looks (`reference/`)
@@ -111,4 +113,6 @@ Windows 11, Ryzen 7 9800X3D, 32 GB RAM, RTX 5070 Ti 16 GB (240 Hz main monitor);
 Firefox 162; desktop app in WebView2 159. Test media: `reference/` images, `npm run gen:test-media`.
 
 ## 5. Waiting for Daniel
+- Try **Export → Video** once with the webcam (the camera permission prompt needs you; the recording
+  path itself is tested).
 - Upload to GitHub (private): create an empty repo, then `git remote add origin …` + `git push -u origin main`.

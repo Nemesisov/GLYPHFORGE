@@ -25,7 +25,17 @@ export type ExportCodec = 'avc' | 'vp9' | 'av1';
 export type ExportSource =
   | { kind: 'synthetic'; width: number; height: number }
   | { kind: 'image'; frame: SourceFrame }
-  | { kind: 'file'; file: Blob };
+  | { kind: 'file'; file: Blob }
+  /** A live webcam: recorded in real time for `durationSec`. */
+  | { kind: 'live'; video: HTMLVideoElement };
+
+/** Resolves when the video element shows a new frame (rVFC where available). */
+function nextVideoFrame(video: HTMLVideoElement): Promise<void> {
+  return new Promise((resolve) => {
+    if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(() => resolve());
+    else requestAnimationFrame(() => resolve());
+  });
+}
 
 export interface VideoExportOptions {
   backend: GpuBackend;
@@ -245,6 +255,31 @@ export async function exportVideo(o: VideoExportOptions): Promise<VideoExportRes
         }
       }
       mediaSeconds = duration;
+    } else if (o.source.kind === 'live') {
+      const video = o.source.video;
+      const total = Math.max(1, Math.round(o.durationSec * o.fps));
+      const minGap = 0.5 / o.fps;
+      const t0 = performance.now();
+      let last = -Infinity;
+      for (;;) {
+        if (o.signal?.aborted) throw new ExportAborted();
+        await nextVideoFrame(video);
+        const t = (performance.now() - t0) / 1000;
+        if (t >= o.durationSec) break;
+        if (t - last < minGap) continue; // camera faster than the chosen frame rate
+        last = t;
+        const vf = new VideoFrame(video, { timestamp: Math.round(t * 1e6) });
+        try {
+          await encodeFrame(
+            { kind: 'videoFrame', frame: vf, width: vf.displayWidth, height: vf.displayHeight },
+            t,
+            total,
+          );
+        } finally {
+          vf.close();
+        }
+      }
+      mediaSeconds = o.durationSec;
     } else {
       const total = Math.max(1, Math.round(o.durationSec * o.fps));
       const source: SourceFrame =

@@ -1,15 +1,12 @@
 import { useState } from 'react';
 import { reportToMarkdown, runBenchmark, type BenchReport } from '../../bench/benchmark';
 import { browserLabel, webviewLabel } from '../../bench/environment';
-import { cellsToText } from '../../core/text-export/plain';
-import { hasWebCodecs } from '../../export/capabilities';
-import type { ExportCodec, ExportSource, VideoExportResult } from '../../export/video-export';
 import type { BackendChoice } from '../../gpu/detect';
 import type { GpuPreference } from '../../gpu/types';
+import { ExportPanel } from './ExportPanel';
 import { strings } from '../../i18n';
 import { useAppStore } from '../../state/app-store';
 import { isDesktop } from '../../platform';
-import { getSettings } from '../../state/settings-store';
 import { Button, Section, Select, Stat } from '../components/controls';
 import { describeBackendError } from '../backend-errors';
 import { getEngine } from '../engine-ref';
@@ -208,192 +205,10 @@ function BenchmarkSection() {
   );
 }
 
-type Res = 'r1080' | 'r2160';
-const RES: Record<Res, [number, number]> = { r1080: [1920, 1080], r2160: [3840, 2160] };
-
-function ExportSection() {
-  const [res, setRes] = useState<Res>('r2160');
-  const [codec, setCodec] = useState<ExportCodec>('avc');
-  const [fps, setFps] = useState<'30' | '60'>('60');
-  const [duration, setDuration] = useState<'5' | '10' | '20'>('10');
-  const [src, setSrc] = useState<'synthetic' | 'current'>('synthetic');
-  const [progress, setProgress] = useState<string | null>(null);
-  const [result, setResult] = useState<VideoExportResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const saver = useSaveFile();
-
-  const run = async () => {
-    const engine = getEngine();
-    const backend = engine?.gpuBackend;
-    if (!engine || !backend) return;
-    setError(null);
-    setResult(null);
-    let source: ExportSource = { kind: 'synthetic', width: 3840, height: 2160 };
-    const cur = engine.currentSource;
-    if (src === 'current' && cur) {
-      if (cur.kind === 'video' && cur.input) {
-        const file = typeof cur.input === 'string' ? await (await fetch(cur.input)).blob() : cur.input;
-        source = { kind: 'file', file };
-      } else if (cur.kind === 'image') {
-        const frame = cur.frame();
-        if (frame) source = { kind: 'image', frame };
-      } else if (cur.kind === 'synthetic') {
-        source = { kind: 'synthetic', width: cur.width, height: cur.height };
-      }
-    }
-    const [w, h] = RES[res];
-    try {
-      // Loaded on demand: the muxer library is large.
-      const { exportVideo } = await import('../../export/video-export');
-      const r = await engine.withLoopSuspended(() =>
-        exportVideo({
-          backend,
-          settings: getSettings(),
-          source,
-          width: w,
-          height: h,
-          fps: Number(fps),
-          durationSec: Number(duration),
-          codec,
-          onProgress: (done, total) => {
-            if (done % 10 === 0 || done === total) setProgress(S.exportTest.progress(done, total));
-          },
-        }),
-      );
-      setResult(r);
-      console.info('[GLYPHFORGE] export', { ...r, blob: undefined });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setError(
-        msg === 'unsupported'
-          ? S.exportTest.unsupported
-          : msg === 'no-video-track'
-            ? S.exportTest.noVideoTrack
-            : S.exportTest.failed(msg),
-      );
-    } finally {
-      setProgress(null);
-    }
-  };
-
-  if (!hasWebCodecs()) {
-    return (
-      <Section title={S.sections.export} id="export-section">
-        <p className="hint">{S.exportTest.noWebCodecs}</p>
-      </Section>
-    );
-  }
-
-  return (
-    <Section title={S.sections.export} id="export-section">
-      <Select<Res>
-        label={S.exportTest.resolution}
-        value={res}
-        options={(['r1080', 'r2160'] as const).map((v) => ({ value: v, label: S.exportTest.resolutions[v] }))}
-        onChange={setRes}
-      />
-      <Select<ExportCodec>
-        label={S.exportTest.codec}
-        value={codec}
-        options={(['avc', 'vp9', 'av1'] as const).map((v) => ({ value: v, label: S.exportTest.codecs[v] }))}
-        onChange={setCodec}
-      />
-      <Select<'30' | '60'>
-        label={S.exportTest.fps}
-        value={fps}
-        options={[
-          { value: '30', label: '30' },
-          { value: '60', label: '60' },
-        ]}
-        onChange={setFps}
-      />
-      <Select<'5' | '10' | '20'>
-        label={S.exportTest.duration}
-        value={duration}
-        options={[
-          { value: '5', label: '5' },
-          { value: '10', label: '10' },
-          { value: '20', label: '20' },
-        ]}
-        onChange={setDuration}
-      />
-      <Select<'synthetic' | 'current'>
-        label={S.exportTest.source}
-        value={src}
-        options={(['synthetic', 'current'] as const).map((v) => ({
-          value: v,
-          label: S.exportTest.sources[v],
-        }))}
-        onChange={setSrc}
-      />
-      <Button variant="primary" onClick={() => void run()} disabled={progress !== null}>
-        {S.exportTest.start}
-      </Button>
-      {progress && <p className="progress-text">{progress}</p>}
-      {error && (
-        <p className="hint is-error" role="alert">
-          {error}
-        </p>
-      )}
-      {result && (
-        <div className="export-result">
-          <Stat
-            label={S.exportTest.speed}
-            value={`${f1(result.fps)} FPS · ${S.exportTest.realtime(f2(result.realtime))}`}
-          />
-          <Stat label={S.exportTest.encoder} value={result.codecString} />
-          <Stat
-            label={S.exportTest.hardware}
-            value={result.hardware ? S.exportTest.hwYes : S.exportTest.hwNo}
-          />
-          {!result.hardware && <p className="hint">{S.exportTest.softwareHint}</p>}
-          <Stat label={S.exportTest.size} value={`${(result.bytes / 1e6).toFixed(1)} MB`} />
-          <Button
-            onClick={() =>
-              void saver.save(result.blob, {
-                name: `glyphforge-export.${result.extension}`,
-                filterName: S.fileTypes[result.extension],
-                extensions: [result.extension],
-              })
-            }
-          >
-            {saver.label}
-          </Button>
-          {saver.message && <p className="hint">{saver.message}</p>}
-        </div>
-      )}
-    </Section>
-  );
-}
-
-function TextSection() {
-  const [msg, setMsg] = useState<string | null>(null);
-  return (
-    <Section title={S.sections.text}>
-      <p className="hint">{S.text.hint}</p>
-      <Button
-        onClick={() => {
-          void getEngine()
-            ?.readCells()
-            .then((snap) => {
-              const text = cellsToText(snap);
-              return navigator.clipboard.writeText(text).then(() => setMsg(S.text.copied(text.length)));
-            })
-            .catch((e: unknown) => setMsg(String(e)));
-        }}
-      >
-        {S.text.copy}
-      </Button>
-      {msg && <p className="hint">{msg}</p>}
-    </Section>
-  );
-}
-
 export function RightPanel() {
   return (
-    <aside className="panel panel-right" aria-label={S.sections.performance}>
-      <ExportSection />
-      <TextSection />
+    <aside className="panel panel-right" aria-label={S.sections.export}>
+      <ExportPanel />
       <PerformanceSection />
       <BenchmarkSection />
     </aside>
