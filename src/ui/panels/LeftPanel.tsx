@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { CharsetId } from '../../core/charsets/presets';
 import { defaultSettings } from '../../core/settings/defaults';
 import type { ColorMode, GlyphMode, RainDirection } from '../../core/settings/types';
@@ -9,7 +9,7 @@ import { useSettingsStore } from '../../state/settings-store';
 import { Slider } from '../components/Slider';
 import { Button, ColorField, Section, Select, Toggle } from '../components/controls';
 import { getEngine } from '../engine-ref';
-import { loadFile, loadUrl, startSynthetic, startWebcam } from '../source-actions';
+import { loadUrl, openFilePicker, startSynthetic, startWebcam } from '../source-actions';
 
 const D = defaultSettings();
 const S = strings;
@@ -55,7 +55,6 @@ const CAM_SIZES: Record<CamRes, [number, number]> = {
 };
 
 function SourceSection() {
-  const fileRef = useRef<HTMLInputElement>(null);
   const source = useAppStore((s) => s.source);
   const loading = useAppStore((s) => s.sourceLoading);
   const paused = useAppStore((s) => s.paused);
@@ -63,18 +62,7 @@ function SourceSection() {
 
   return (
     <Section title={S.sections.source}>
-      <input
-        ref={fileRef}
-        type="file"
-        hidden
-        accept="image/*,video/*,.mov,.mkv"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) void loadFile(f);
-          e.target.value = '';
-        }}
-      />
-      <Button variant="primary" onClick={() => fileRef.current?.click()} title={S.source.openFileHint}>
+      <Button variant="primary" onClick={openFilePicker} title={S.source.openFileHint}>
         {S.source.openFile}
       </Button>
       <div className="button-row">

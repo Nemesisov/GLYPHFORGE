@@ -50,7 +50,7 @@ export async function maybeAutorunBenchmark(): Promise<void> {
       const e = getEngine();
       return s.backendStatus === 'ready' && s.gpuInfo?.preference === pref && e?.gpuBackend ? e : null;
     }, 30000);
-    await wait(1500); // let the default source and first frames settle
+    await wait(1500); // let the first frames settle (the benchmark brings its own test sources)
     const gpuBackend = engine.gpuBackend!;
     const report = await engine.withLoopSuspended(() =>
       runBenchmark(gpuBackend, {

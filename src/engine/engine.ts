@@ -49,6 +49,12 @@ export class Engine {
   private dpr = 1;
   private destroyed = false;
   private initToken = 0;
+  /** Cell width in CSS pixels, or null = fit to the view. */
+  private zoomCellCss: number | null = null;
+  /** Cell width in CSS pixels as currently displayed (for zoom steps and the zoom label). */
+  displayedCellCss = 0;
+  /** Cell width in CSS pixels that "Fit" would use right now. */
+  fitCellCss = 0;
   /** Freeze animation time (rendering continues). */
   paused = false;
   onStats: ((stats: EngineStats) => void) | null = null;
@@ -117,6 +123,17 @@ export class Engine {
     this.viewH = Math.max(1, Math.floor(cssH * dpr));
   }
 
+  /** null = fit to view; otherwise cell width in CSS pixels. */
+  setZoom(cellCss: number | null): void {
+    // Snap to whole device pixels so the canvas is shown 1:1 (crisp glyphs) whenever possible.
+    const dev = cellCss === null ? 0 : cellCss * this.dpr;
+    this.zoomCellCss = cellCss === null ? null : dev >= 1 ? Math.round(dev) / this.dpr : cellCss;
+  }
+
+  get zoom(): number | null {
+    return this.zoomCellCss;
+  }
+
   resetAnimation(): void {
     this.animTime = 0;
     this.renderer?.resetAnimation();
@@ -176,7 +193,22 @@ export class Engine {
     const frame = this.source?.frame() ?? null;
     if (renderer && canvas && frame) {
       const settings = this.getSettings();
-      const { grid, layout } = previewLayout(settings, frame.width, frame.height, this.viewW, this.viewH);
+      const fitL = previewLayout(settings, frame.width, frame.height, this.viewW, this.viewH);
+      this.fitCellCss = fitL.layout.cellW / this.dpr;
+      const { grid, layout } =
+        this.zoomCellCss === null
+          ? fitL
+          : previewLayout(
+              settings,
+              frame.width,
+              frame.height,
+              this.viewW,
+              this.viewH,
+              this.zoomCellCss * this.dpr,
+            );
+      // Wanted on-screen size; differs from the canvas pixels only when the canvas had to be capped.
+      const cssCell = this.zoomCellCss ?? this.fitCellCss;
+      this.displayedCellCss = cssCell;
       const t0 = performance.now();
       renderer.render({
         source: frame,
@@ -198,8 +230,8 @@ export class Engine {
           } else this.gpuSums.set(st.name, { total: st.ms, count: 1 });
         }
       }
-      const cssW = `${layout.frameW / this.dpr}px`;
-      const cssH = `${layout.frameH / this.dpr}px`;
+      const cssW = `${cssCell * grid.cols}px`;
+      const cssH = `${(cssCell * grid.cols * layout.frameH) / layout.frameW}px`;
       if (canvas.style.width !== cssW) canvas.style.width = cssW;
       if (canvas.style.height !== cssH) canvas.style.height = cssH;
       canvas.hidden = false;

@@ -73,3 +73,17 @@ export function startSynthetic(width: number, height: number): Promise<void> {
   const name = strings.source.syntheticName(width, height);
   return activate(async () => syntheticSource(width, height, name), name);
 }
+
+const ACCEPT = 'image/*,video/*,.mov,.mkv';
+
+/** Shows the system file picker (also used by Ctrl+O and the top bar). */
+export function openFilePicker(): void {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = ACCEPT;
+  input.onchange = () => {
+    const f = input.files?.[0];
+    if (f) void loadFile(f);
+  };
+  input.click();
+}

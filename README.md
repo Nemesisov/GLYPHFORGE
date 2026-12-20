@@ -5,10 +5,10 @@ cmatrix-style rain, glow and (later) colour-gradient animation, and exports text
 
 **100 % local.** No backend, no telemetry, no uploads: your images never leave your computer.
 
-> **Status: Milestone 1 of 13 (performance prototype).** The GPU pipeline, matrix rain, braille
-> mode, performance panel, benchmark, 4K hardware video export and text copy work. Most studio
-> features (colour pickers, presets, subject-only mode, all export formats …) are still to come;
-> see [PLAN.md](PLAN.md).
+> **Status: work in progress (milestone 2 of 8).** Working today: GPU pipeline, matrix rain,
+> braille / half-block modes, undo/redo, autosave, zoom and pan, video controls, drag & drop and
+> paste, 4K hardware video export and text copy. Still to come: gradient colours, presets,
+> subject-only mode and the full export panel — see [PLAN.md](PLAN.md).
 
 ## Runs on Windows
 

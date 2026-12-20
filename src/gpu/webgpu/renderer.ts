@@ -37,6 +37,8 @@ export class WebGpuRenderer implements Renderer {
   private sourceKey = '';
   private uploadedImageId = -1;
   private externalImport = true;
+  /** Consecutive importExternalTexture failures (a seeking video briefly has no frame). */
+  private importFailures = 0;
 
   private analysis: GPUTexture | null = null;
   private cellBuffer: GPUBuffer | null = null;
@@ -526,9 +528,13 @@ export class WebGpuRenderer implements Renderer {
                 { binding: 3, resource: this.analysisView() },
               ],
             });
+            this.importFailures = 0;
             return { pipeline: pipes.prepareExternal, group };
           } catch (err) {
-            console.warn('[GLYPHFORGE] importExternalTexture failed, falling back to a GPU copy.', err);
+            // Normal for a moment while a video seeks or starts: skip this frame (the last one
+            // stays visible). Only a persistent failure switches to the slower copy path.
+            if (++this.importFailures < 60) return null;
+            console.warn('[GLYPHFORGE] importExternalTexture keeps failing, using a GPU copy.', err);
             this.externalImport = false;
           }
         }

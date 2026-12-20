@@ -25,6 +25,9 @@ interface AppState {
   sourceError: string | null;
   stats: EngineStats | null;
   paused: boolean;
+  /** Canvas view: false = fit to window; pan offset in CSS pixels when zoomed. */
+  zoomed: boolean;
+  pan: { x: number; y: number };
   set: (values: Partial<Omit<AppState, 'set'>>) => void;
 }
 
@@ -39,5 +42,7 @@ export const useAppStore = create<AppState>()((set) => ({
   sourceError: null,
   stats: null,
   paused: false,
+  zoomed: false,
+  pan: { x: 0, y: 0 },
   set: (values) => set(values),
 }));

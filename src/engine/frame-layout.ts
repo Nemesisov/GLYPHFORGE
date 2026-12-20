@@ -10,17 +10,33 @@ export function cellAspectOf(settings: RenderSettings): number {
   return c.cellAspect > 0 ? c.cellAspect : autoCellAspect(c.fontFamily, c.fontWeight);
 }
 
-/** Preview: largest integer cell size that fits the view (pixel-crisp glyphs). */
+/** Largest preview canvas side in device pixels (beyond this the canvas is CSS-scaled). */
+export const MAX_PREVIEW_SIDE = 8192;
+
+/**
+ * Preview layout with integer cell sizes (pixel-crisp glyphs).
+ * `cellW` undefined = largest cell size that fits the view ("Fit"); otherwise that cell width in
+ * device pixels (zoom), reduced if the canvas would exceed MAX_PREVIEW_SIDE.
+ */
 export function previewLayout(
   settings: RenderSettings,
   srcW: number,
   srcH: number,
   viewW: number,
   viewH: number,
+  cellW?: number,
 ): { grid: Grid; layout: ArtLayout } {
   const aspect = cellAspectOf(settings);
   const grid = computeGrid(srcW, srcH, settings.adjust.columns, aspect, settings.characters.mode);
-  const fit = fitIntegerCells(grid, aspect, Math.max(1, viewW), Math.max(1, viewH));
+  let fit = fitIntegerCells(grid, aspect, Math.max(1, viewW), Math.max(1, viewH));
+  if (cellW !== undefined) {
+    const maxW = Math.max(1, Math.floor(MAX_PREVIEW_SIDE / grid.cols));
+    const maxH = Math.max(1, Math.floor(MAX_PREVIEW_SIDE / grid.rows));
+    let cw = Math.max(1, Math.min(maxW, Math.round(cellW)));
+    while (cw > 1 && Math.max(1, Math.round(cw * aspect)) > maxH) cw--;
+    const ch = Math.max(1, Math.round(cw * aspect));
+    fit = { cellW: cw, cellH: ch, outW: cw * grid.cols, outH: ch * grid.rows };
+  }
   return {
     grid,
     layout: {

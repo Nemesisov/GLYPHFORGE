@@ -7,16 +7,18 @@ export function Section({
   children,
   defaultOpen = true,
   actions,
+  id: sectionId,
 }: {
   title: string;
   children: ReactNode;
   defaultOpen?: boolean;
   actions?: ReactNode;
+  id?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   return (
-    <section className={`section${open ? ' is-open' : ''}`}>
+    <section id={sectionId} className={`section${open ? ' is-open' : ''}`}>
       <header className="section-header">
         <button
           type="button"

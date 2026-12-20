@@ -34,7 +34,7 @@ function PerformanceSection() {
 
   const maxStage = Math.max(0.001, ...(stats?.gpu?.map((s) => s.ms) ?? [0]));
   return (
-    <Section title={S.sections.performance}>
+    <Section title={S.sections.performance} defaultOpen={false}>
       <Stat label={S.perf.runtime} value={runtime} />
       <Stat
         label={S.perf.active}
@@ -147,7 +147,7 @@ function BenchmarkSection() {
   };
 
   return (
-    <Section title={S.sections.benchmark}>
+    <Section title={S.sections.benchmark} defaultOpen={false}>
       <p className="hint">{S.bench.hint}</p>
       <Button variant="primary" onClick={() => void run()} disabled={progress !== null}>
         {S.bench.run}
@@ -278,14 +278,14 @@ function ExportSection() {
 
   if (!hasWebCodecs()) {
     return (
-      <Section title={S.sections.export}>
+      <Section title={S.sections.export} id="export-section">
         <p className="hint">{S.exportTest.noWebCodecs}</p>
       </Section>
     );
   }
 
   return (
-    <Section title={S.sections.export}>
+    <Section title={S.sections.export} id="export-section">
       <Select<Res>
         label={S.exportTest.resolution}
         value={res}
@@ -369,7 +369,7 @@ function ExportSection() {
 function TextSection() {
   const [msg, setMsg] = useState<string | null>(null);
   return (
-    <Section title={S.sections.text} defaultOpen={false}>
+    <Section title={S.sections.text}>
       <p className="hint">{S.text.hint}</p>
       <Button
         onClick={() => {
@@ -392,10 +392,10 @@ function TextSection() {
 export function RightPanel() {
   return (
     <aside className="panel panel-right" aria-label={S.sections.performance}>
-      <PerformanceSection />
-      <BenchmarkSection />
       <ExportSection />
       <TextSection />
+      <PerformanceSection />
+      <BenchmarkSection />
     </aside>
   );
 }

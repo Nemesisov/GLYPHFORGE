@@ -32,7 +32,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 |---|---|---|
 | M0 | Kickoff: scaffold, tooling, git | ✅ |
 | M1 | GPU core + decision gate + desktop app | ✅ |
-| M2 | Everyday use: undo/redo, autosave, canvas zoom, input polish | ☐ |
+| M2 | Everyday use: undo/redo, autosave, canvas zoom, input polish | ✅ |
 | M3 | Look: Intensity, gradient colors, background, custom characters | ☐ |
 | M4 | Gradient flow animation | ☐ |
 | M5 | Real export panel: text, PNG, video | ☐ |
@@ -57,13 +57,13 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 - [x] Decision gate: targets met on Windows (docs/BENCHMARKS.md, docs/DECISIONS.md)
 
 ### M2 — Everyday use
-- [ ] Undo / redo (Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z) with slider drags merged into one step
-- [ ] Autosave settings (restored on next start) + "Reset all settings"
-- [ ] Canvas: Fit, 100 %, zoom in/out (wheel), pan (drag)
-- [ ] Drag & drop and paste (Ctrl+V) images; clear error for unsupported files
-- [ ] Video: play/pause, seek bar, loop
-- [ ] Empty canvas with drop hint (no auto-loaded test pattern)
-- [ ] Top bar: Open, Undo, Redo, Export; Performance/benchmark tucked away
+- [x] Undo / redo (Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z) with slider drags merged into one step
+- [x] Autosave settings (restored on next start) + "Reset all settings"
+- [x] Canvas: Fit, 100 %, zoom in/out (wheel), pan (drag)
+- [x] Drag & drop and paste (Ctrl+V) images; clear error for unsupported files
+- [x] Video: play/pause, seek bar, loop
+- [x] Empty canvas with drop hint (no auto-loaded test pattern)
+- [x] Top bar: Open, Undo, Redo, Export; Performance/benchmark tucked away
 
 ### M3 — Look
 - [ ] **Intensity** master slider (contrast + density + glow + saturation together)
