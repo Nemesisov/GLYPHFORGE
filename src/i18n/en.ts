@@ -38,6 +38,7 @@ export const en = {
     characters: 'Characters',
     adjustments: 'Adjustments',
     color: 'Color & background',
+    flow: 'Gradient flow',
     rain: 'Matrix rain',
     glow: 'Glow',
     performance: 'Performance',
@@ -184,6 +185,29 @@ export const en = {
     transparentHint:
       'No background behind the characters (shown as a checkerboard). Kept in PNG export; video formats without alpha get black.',
     hexLabel: (name: string) => `${name} hex value`,
+  },
+  flow: {
+    enabled: 'Gradient flow',
+    enabledHint:
+      'The gradient colors travel across the art. Switches the color mode to Gradient when turned on.',
+    speed: 'Speed',
+    speedHint: 'Gradient cycles per second. One cycle is also the length of a seamless loop.',
+    loop: (sec: string) => `Seamless loop: ${sec} s`,
+    direction: 'Direction',
+    directions: {
+      right: 'Left → right',
+      left: 'Right → left',
+      down: 'Top → bottom',
+      up: 'Bottom → top',
+      diagonal: 'Diagonal',
+      radial: 'Outward from the centre',
+    },
+    wave: 'Wave shape',
+    waves: { sine: 'Smooth (sine)', triangle: 'Even (triangle)', sawtooth: 'Hard edge (sawtooth)' },
+    scale: 'Repeats',
+    scaleHint: 'How many times the gradient repeats across the art.',
+    amount: 'Amount',
+    amountHint: '0 = colors only from brightness, 1 = colors only from the moving pattern.',
   },
   rain: {
     enabled: 'Matrix rain',

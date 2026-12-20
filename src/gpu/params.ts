@@ -4,13 +4,14 @@
  * Keep in sync with `shaders/common.wgsl` and `shaders/common.glsl`.
  */
 import type { GlyphTable } from '../core/charsets/glyph-table';
+import { FLOW_DIRECTION_ID, FLOW_WAVE_ID, flowPhase } from '../core/look/flow';
 import { densityBias } from '../core/look/intensity';
 import { hexToRgb } from '../core/color/hex';
 import type { ArtLayout, Grid } from '../core/layout/grid';
 import { STREAMS_PER_LANE } from '../core/rain/streams';
 import type { RenderSettings } from '../core/settings/types';
 
-export const PARAM_VEC4S = 23;
+export const PARAM_VEC4S = 24;
 export const PARAMS_BYTES = PARAM_VEC4S * 16;
 
 export const GLYPH_MODE_ID = { ramp: 0, braille: 1, halfBlocks: 2 } as const;
@@ -126,7 +127,10 @@ export class ParamsBlock {
     this.setColor(19, s.color.shadow);
     this.setColor(20, s.color.midtone);
     this.setColor(21, s.color.highlight);
-    this.setF(22, densityBias(a.intensity), 0, 0, 0);
+    const fl = s.flow;
+    const flowOn = fl.enabled && s.color.mode === 'gradient';
+    this.setF(22, densityBias(a.intensity), flowOn ? fl.amount : 0, flowPhase(fl, p.time), fl.scale);
+    this.setF(23, FLOW_DIRECTION_ID[fl.direction], FLOW_WAVE_ID[fl.wave], 0, 0);
     return this.buffer;
   }
 }

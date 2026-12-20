@@ -51,5 +51,13 @@ export function defaultSettings(): RenderSettings {
       radius: 0.5,
       threshold: 0.55,
     },
+    flow: {
+      enabled: false,
+      speed: 0.25,
+      direction: 'right',
+      wave: 'sine',
+      scale: 1,
+      amount: 0.6,
+    },
   };
 }

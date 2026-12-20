@@ -26,9 +26,9 @@ float ditherAt(uvec2 p) {
   return (P.glyphB.w & FLAG_DITHER) != 0u ? bayer4(p) : 0.0;
 }
 
-vec3 inkColor(vec3 c) {
+vec3 inkColor(vec3 c, uvec2 cell) {
   if (P.modes.y == COLOR_ORIGINAL) return c;
-  if (P.modes.y == COLOR_GRADIENT) return gradientColor(luma(c));
+  if (P.modes.y == COLOR_GRADIENT) return gradientColor(gradientPos(luma(c), cell));
   return P.fg.rgb;
 }
 
@@ -72,7 +72,7 @@ Cell imageCell(uint cx, uint cy) {
     o.glyph = P.glyphB.x + bits;
     o.lum = lsum / 8.0;
     vec3 avg = lit > 0u ? litSum / float(lit) : sum / 8.0;
-    o.fg = inkColor(avg);
+    o.fg = inkColor(avg, uvec2(cx, cy));
   } else if (mode == MODE_HALF) {
     vec4 top = loadA(cx, cy * 2u);
     vec4 bot = loadA(cx, cy * 2u + 1u);
@@ -88,7 +88,7 @@ Cell imageCell(uint cx, uint cy) {
       float tb = threshold + 0.6 * ditherAt(uvec2(cx, cy * 2u + 1u));
       uint idx = (lt > tt ? 1u : 0u) | (lb > tb ? 2u : 0u);
       o.glyph = P.glyphB.y + idx;
-      o.fg = inkColor(0.5 * (top.rgb + bot.rgb));
+      o.fg = inkColor(0.5 * (top.rgb + bot.rgb), uvec2(cx, cy));
     }
   } else {
     vec4 t = loadA(cx, cy);
@@ -97,7 +97,7 @@ Cell imageCell(uint cx, uint cy) {
     uint n = max(P.glyphA.y, 1u);
     float ld = clamp(l + ditherAt(uvec2(cx, cy)) / float(n), 0.0, 1.0);
     o.glyph = P.glyphA.x + min(n - 1u, uint(floor(ld * float(n))));
-    o.fg = inkColor(t.rgb);
+    o.fg = inkColor(t.rgb, uvec2(cx, cy));
   }
   return o;
 }

@@ -22,6 +22,10 @@ const ENUMS: Record<string, Record<string, readonly string[]>> = {
   characters: { mode: ['ramp', 'braille', 'halfBlocks'], charset: CHARSETS },
   color: { mode: ['mono', 'gradient', 'original'] },
   rain: { direction: ['down', 'up', 'left', 'right'], charset: CHARSETS },
+  flow: {
+    direction: ['right', 'left', 'down', 'up', 'diagonal', 'radial'],
+    wave: ['sine', 'triangle', 'sawtooth'],
+  },
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -53,5 +57,6 @@ export function migrateSettings(raw: unknown): RenderSettings {
     color: mergeSection(d.color, raw.color, 'color'),
     rain: mergeSection(d.rain, raw.rain, 'rain'),
     bloom: mergeSection(d.bloom, raw.bloom, 'bloom'),
+    flow: mergeSection(d.flow, raw.flow, 'flow'),
   };
 }

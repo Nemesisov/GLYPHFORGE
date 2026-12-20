@@ -34,7 +34,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 | M1 | GPU core + decision gate + desktop app | ✅ |
 | M2 | Everyday use: undo/redo, autosave, canvas zoom, input polish | ✅ |
 | M3 | Look: Intensity, gradient colors, background, custom characters | ✅ |
-| M4 | Gradient flow animation | ☐ |
+| M4 | Gradient flow animation | ✅ |
 | M5 | Real export panel: text, PNG, video | ☐ |
 | M6 | Presets incl. the 4 reference looks | ☐ |
 | M7 | Subject only (background removal) | ☐ |
@@ -73,7 +73,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 - [x] Ordered (Bayer) dithering toggle
 
 ### M4 — Animation
-- [ ] Gradient flow: colors move across the art (speed, direction)
+- [x] Gradient flow: colors move across the art (speed, direction incl. radial, wave shape, repeats, amount; seamless loop length shown)
 
 ### M5 — Export panel
 - [ ] Text: copy + save `.txt`

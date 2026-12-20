@@ -29,12 +29,12 @@ fn ditherAt(p: vec2u) -> f32 {
 }
 
 // Character color for a patch of the image with average color `c`.
-fn inkColor(c: vec3f) -> vec3f {
+fn inkColor(c: vec3f, cell: vec2u) -> vec3f {
   if (P.modes.y == COLOR_ORIGINAL) {
     return c;
   }
   if (P.modes.y == COLOR_GRADIENT) {
-    return gradientColor(luma(c));
+    return gradientColor(gradientPos(luma(c), cell));
   }
   return P.fg.rgb;
 }
@@ -79,7 +79,7 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
     o.glyph = P.glyphB.x + bits;
     o.lum = lsum / 8.0;
     let avg = select(sum / 8.0, litSum / f32(max(lit, 1u)), lit > 0u);
-    o.fg = inkColor(avg);
+    o.fg = inkColor(avg, vec2u(cx, cy));
   } else if (mode == MODE_HALF) {
     let top = textureLoad(analysis, vec2u(cx, cy * 2u), 0);
     let bot = textureLoad(analysis, vec2u(cx, cy * 2u + 1u), 0);
@@ -95,7 +95,7 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
       let tb = threshold + 0.6 * ditherAt(vec2u(cx, cy * 2u + 1u));
       let idx = select(0u, 1u, lt > tt) | select(0u, 2u, lb > tb);
       o.glyph = P.glyphB.y + idx;
-      o.fg = inkColor(0.5 * (top.rgb + bot.rgb));
+      o.fg = inkColor(0.5 * (top.rgb + bot.rgb), vec2u(cx, cy));
     }
   } else {
     let t = textureLoad(analysis, vec2u(cx, cy), 0);
@@ -104,7 +104,7 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
     let n = max(P.glyphA.y, 1u);
     let ld = clamp(l + ditherAt(vec2u(cx, cy)) / f32(n), 0.0, 1.0);
     o.glyph = P.glyphA.x + min(n - 1u, u32(floor(ld * f32(n))));
-    o.fg = inkColor(t.rgb);
+    o.fg = inkColor(t.rgb, vec2u(cx, cy));
   }
   return o;
 }

@@ -1,5 +1,5 @@
 // Shared declarations for every GLYPHFORGE WGSL pass.
-// Layout must match src/gpu/params.ts (23 × vec4, 368 bytes).
+// Layout must match src/gpu/params.ts (24 × vec4, 384 bytes).
 
 struct Params {
   grid: vec4u,      // cols, rows, subX, subY
@@ -24,7 +24,8 @@ struct Params {
   gradShadow: vec4f,
   gradMid: vec4f,
   gradHigh: vec4f,
-  look: vec4f,      // density bias (Intensity), -, -, -
+  look: vec4f,      // density bias (Intensity), flow amount, flow phase 0..1, flow scale
+  flow: vec4f,      // flow direction id, flow wave id, -, -
 }
 
 const MODE_RAMP: u32 = 0u;
@@ -52,6 +53,37 @@ fn luma(c: vec3f) -> f32 {
 fn gradientColor(l: f32) -> vec3f {
   let t = clamp(l, 0.0, 1.0);
   return select(mix(P.gradMid.rgb, P.gradHigh.rgb, t * 2.0 - 1.0), mix(P.gradShadow.rgb, P.gradMid.rgb, t * 2.0), t < 0.5);
+}
+
+// Gradient flow: position of a cell along the flow direction (0..1, radial: centre → corner).
+fn flowPos(cell: vec2u) -> f32 {
+  let uv = (vec2f(cell) + 0.5) / vec2f(P.grid.xy);
+  switch u32(P.flow.x) {
+    case 1u: { return 1.0 - uv.x; }
+    case 2u: { return uv.y; }
+    case 3u: { return 1.0 - uv.y; }
+    case 4u: { return 0.5 * (uv.x + uv.y); }
+    case 5u: { return length(uv - 0.5) * 1.41421356; }
+    default: { return uv.x; }
+  }
+}
+
+// One flow cycle (period 1) → 0..1: sine, triangle or sawtooth.
+fn flowWave(x: f32) -> f32 {
+  let f = fract(x);
+  switch u32(P.flow.y) {
+    case 1u: { return 1.0 - abs(2.0 * f - 1.0); }
+    case 2u: { return f; }
+    default: { return 0.5 - 0.5 * cos(6.28318531 * f); }
+  }
+}
+
+// Gradient position for a cell: its brightness, blended with the moving flow pattern.
+fn gradientPos(l: f32, cell: vec2u) -> f32 {
+  if (P.look.y <= 0.0) {
+    return l;
+  }
+  return mix(l, flowWave(flowPos(cell) * P.look.w - P.look.z), P.look.y);
 }
 
 // Ordered-dither threshold offset in [-0.5, 0.5) from a 4×4 Bayer matrix.

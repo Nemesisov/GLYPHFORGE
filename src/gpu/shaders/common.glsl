@@ -1,5 +1,5 @@
 // Shared declarations for every GLYPHFORGE GLSL ES 3.00 pass (WebGL2 fallback).
-// Uniform block layout must match src/gpu/params.ts and common.wgsl (23 × vec4, std140).
+// Uniform block layout must match src/gpu/params.ts and common.wgsl (24 × vec4, std140).
 // Texel row 0 of every offscreen texture = top of the image (same as WebGPU); only the final
 // composite to the canvas flips Y.
 
@@ -26,7 +26,8 @@ layout(std140) uniform Params {
   vec4 gradShadow;
   vec4 gradMid;
   vec4 gradHigh;
-  vec4 look;       // density bias (Intensity), -, -, -
+  vec4 look;       // density bias (Intensity), flow amount, flow phase 0..1, flow scale
+  vec4 flow;       // flow direction id, flow wave id, -, -
 } P;
 
 const uint MODE_RAMP = 0u;
@@ -50,6 +51,31 @@ float luma(vec3 c) {
 vec3 gradientColor(float l) {
   float t = clamp(l, 0.0, 1.0);
   return t < 0.5 ? mix(P.gradShadow.rgb, P.gradMid.rgb, t * 2.0) : mix(P.gradMid.rgb, P.gradHigh.rgb, t * 2.0 - 1.0);
+}
+
+// Gradient flow: position of a cell along the flow direction (0..1, radial: centre -> corner).
+float flowPos(uvec2 cell) {
+  vec2 uv = (vec2(cell) + 0.5) / vec2(P.grid.xy);
+  uint d = uint(P.flow.x);
+  if (d == 1u) return 1.0 - uv.x;
+  if (d == 2u) return uv.y;
+  if (d == 3u) return 1.0 - uv.y;
+  if (d == 4u) return 0.5 * (uv.x + uv.y);
+  if (d == 5u) return length(uv - 0.5) * 1.41421356;
+  return uv.x;
+}
+
+float flowWave(float x) {
+  float f = fract(x);
+  uint w = uint(P.flow.y);
+  if (w == 1u) return 1.0 - abs(2.0 * f - 1.0);
+  if (w == 2u) return f;
+  return 0.5 - 0.5 * cos(6.28318531 * f);
+}
+
+float gradientPos(float l, uvec2 cell) {
+  if (P.look.y <= 0.0) return l;
+  return mix(l, flowWave(flowPos(cell) * P.look.w - P.look.z), P.look.y);
 }
 
 // Ordered-dither threshold offset in [-0.5, 0.5) from a 4x4 Bayer matrix.

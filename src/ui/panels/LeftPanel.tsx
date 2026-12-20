@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { CharsetId } from '../../core/charsets/presets';
 import { defaultSettings } from '../../core/settings/defaults';
-import type { ColorMode, GlyphMode, RainDirection } from '../../core/settings/types';
+import { flowLoopSeconds } from '../../core/look/flow';
+import type { ColorMode, FlowDirection, FlowWave, GlyphMode, RainDirection } from '../../core/settings/types';
 import { MAX_COLUMNS, MIN_COLUMNS } from '../../core/layout/grid';
 import { strings } from '../../i18n';
 import { useAppStore } from '../../state/app-store';
@@ -348,6 +349,80 @@ function ColorSection() {
   );
 }
 
+function FlowSection() {
+  const f = useSettingsStore((s) => s.settings.flow);
+  const patch = useSettingsStore((s) => s.patch);
+  const d = D.flow;
+  const loop = flowLoopSeconds(f);
+  return (
+    <Section title={S.sections.flow} defaultOpen={false}>
+      <Toggle
+        label={S.flow.enabled}
+        tooltip={S.flow.enabledHint}
+        checked={f.enabled}
+        onChange={(enabled) => {
+          const st = useSettingsStore.getState();
+          const cur = st.settings;
+          if (enabled && cur.color.mode !== 'gradient') {
+            // One undo step for both changes: flow needs the gradient colors.
+            st.replace({ ...cur, flow: { ...cur.flow, enabled }, color: { ...cur.color, mode: 'gradient' } });
+          } else {
+            patch('flow', { enabled });
+          }
+        }}
+      />
+      <Slider
+        label={S.flow.speed}
+        tooltip={S.flow.speedHint}
+        value={f.speed}
+        min={0}
+        max={2}
+        step={0.01}
+        defaultValue={d.speed}
+        onChange={(speed) => patch('flow', { speed })}
+      />
+      {loop !== null && <p className="hint">{S.flow.loop(loop.toFixed(loop < 10 ? 2 : 1))}</p>}
+      <Select<FlowDirection>
+        label={S.flow.direction}
+        value={f.direction}
+        options={(['right', 'left', 'down', 'up', 'diagonal', 'radial'] as const).map((v) => ({
+          value: v,
+          label: S.flow.directions[v],
+        }))}
+        onChange={(direction) => patch('flow', { direction })}
+      />
+      <Select<FlowWave>
+        label={S.flow.wave}
+        value={f.wave}
+        options={(['sine', 'triangle', 'sawtooth'] as const).map((v) => ({
+          value: v,
+          label: S.flow.waves[v],
+        }))}
+        onChange={(wave) => patch('flow', { wave })}
+      />
+      <Slider
+        label={S.flow.scale}
+        tooltip={S.flow.scaleHint}
+        value={f.scale}
+        min={0.25}
+        max={8}
+        step={0.05}
+        defaultValue={d.scale}
+        onChange={(scale) => patch('flow', { scale })}
+      />
+      <Slider
+        label={S.flow.amount}
+        tooltip={S.flow.amountHint}
+        value={f.amount}
+        min={0}
+        max={1}
+        defaultValue={d.amount}
+        onChange={(amount) => patch('flow', { amount })}
+      />
+    </Section>
+  );
+}
+
 function RainSection() {
   const r = useSettingsStore((s) => s.settings.rain);
   const patch = useSettingsStore((s) => s.patch);
@@ -501,6 +576,7 @@ export function LeftPanel() {
       <CharactersSection />
       <AdjustSection />
       <ColorSection />
+      <FlowSection />
       <RainSection />
       <GlowSection />
     </aside>

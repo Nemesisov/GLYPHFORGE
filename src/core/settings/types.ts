@@ -98,6 +98,23 @@ export interface BloomSettings {
   threshold: number;
 }
 
+export type FlowDirection = 'right' | 'left' | 'down' | 'up' | 'diagonal' | 'radial';
+export type FlowWave = 'sine' | 'triangle' | 'sawtooth';
+
+/** Gradient flow: the gradient colors travel across the art (gradient color mode). */
+export interface FlowSettings {
+  enabled: boolean;
+  /** Gradient cycles per second (0 = still). */
+  speed: number;
+  direction: FlowDirection;
+  /** Shape of one cycle: smooth (sine), even ping-pong (triangle) or a hard wrap (sawtooth). */
+  wave: FlowWave;
+  /** Gradient repeats across the art. */
+  scale: number;
+  /** 0..1 — 0 = colors from brightness only, 1 = colors from the moving position only. */
+  amount: number;
+}
+
 export interface RenderSettings {
   version: number;
   characters: CharacterSettings;
@@ -105,4 +122,5 @@ export interface RenderSettings {
   color: ColorSettings;
   rain: RainSettings;
   bloom: BloomSettings;
+  flow: FlowSettings;
 }
