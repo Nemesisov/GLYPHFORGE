@@ -38,7 +38,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 | M5 | Real export panel: text, PNG, video | ✅ |
 | M6 | Presets incl. the 4 reference looks | ✅ |
 | M7 | Subject only (background removal) | ◐ keys done, AI waits for Daniel |
-| M8 | Release: README screenshots, v1.0 tag, GitHub release build | ☐ |
+| M8 | Release: README screenshots, v1.0 tag, GitHub release build | ◐ ready, tag waits for Daniel |
 
 ### Done (M0 + M1)
 - [x] Vite + React + TypeScript strict, Vitest, ESLint, Prettier
@@ -99,9 +99,12 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
       download, see "Waiting for Daniel"**
 
 ### M8 — Release
-- [ ] README with screenshots
-- [ ] Version 1.0.0, tag → GitHub Actions builds the installers into a draft release
-- [ ] Final check of every item above in the desktop app
+- [x] README with screenshots (`docs/screenshots/`, taken from the running app) and a feature list
+- [x] Version 1.0.0 (package.json, Cargo.toml); local installers build as `GLYPHFORGE_1.0.0_x64`;
+      the release workflow (`desktop.yml`) builds a draft release on a `v*` tag
+- [ ] Push the `v1.0.0` tag — **Daniel** (see "Waiting for Daniel")
+- [x] Final check in the desktop app: open file, all 7 presets at 238–240 FPS (WebGPU), text
+      export, subject only, preset import / export, PNG / JSON save dialogs
 
 ---
 
@@ -122,6 +125,9 @@ Windows 11, Ryzen 7 9800X3D, 32 GB RAM, RTX 5070 Ti 16 GB (240 Hz main monitor);
 Firefox 162; desktop app in WebView2 159. Test media: `reference/` images, `npm run gen:test-media`.
 
 ## 5. Waiting for Daniel
+- **Release:** upload the repo, then `git tag v1.0.0 && git push origin main v1.0.0` → GitHub
+  Actions builds the installers into a *draft* release; check and publish it. (Or first decide on
+  AI subject detection below and release after that.)
 - **AI subject detection (M7):** needs model weights from the internet, which I did not download
   without your OK. Recommended: MediaPipe *Selfie / Image Segmenter* (Apache-2.0, ~0.5–3 MB `.tflite`,
   runs on the GPU in the browser) via `@mediapipe/tasks-vision`; the model file would be shipped

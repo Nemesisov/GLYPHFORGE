@@ -1,17 +1,35 @@
 # GLYPHFORGE
 
 GPU-accelerated ASCII art studio: turns images, videos and a live webcam into ASCII art with
-cmatrix-style rain, glow and (later) colour-gradient animation, and exports text and video.
+cmatrix-style rain, glow, colour gradients and gradient-flow animation, and exports text, images
+and video.
 
 **100 % local.** No backend, no telemetry, no uploads: your images never leave your computer.
 
-> **Status: work in progress (milestone 7 of 8).** Working today: GPU pipeline, matrix rain,
-> braille / half-block modes, gradient colours, Intensity, dithering, custom characters,
-> transparent background, undo/redo, autosave, zoom and pan, video controls, drag & drop and
-> paste, an export panel (text copy / .txt, PNG up to 8K with transparency, MP4 / WebM
-> video from files, stills and the webcam). Also gradient flow animation and presets (7 built-in looks, own presets,
-> JSON import / export), subject only via brightness / color / transparency keys. Still to come:
-> AI subject detection and the 1.0 release — see [PLAN.md](PLAN.md).
+![GLYPHFORGE with the "Neon dither" preset](docs/screenshots/neon-dither.png)
+
+| Glowing figure (subject only) | Ink on paper | Matrix rain |
+| --- | --- | --- |
+| ![Glowing figure preset](docs/screenshots/glowing-figure.png) | ![Ink on paper preset](docs/screenshots/ink-on-paper.png) | ![Matrix rain preset](docs/screenshots/matrix-rain.png) |
+
+## Features
+
+- **Inputs:** images (PNG, JPEG, WebP, GIF, BMP, AVIF), videos (MP4, WebM, MOV), webcam; open,
+  drag & drop or paste.
+- **Looks:** character ramps (incl. custom), braille and half-block modes, mono / original /
+  3-colour gradient colours, Intensity master slider, dithering, glow, transparent background.
+- **Animation:** cmatrix-style rain that settles into the image, gradient flow (direction, wave,
+  speed, seamless loops).
+- **Subject only:** brightness, colour (green-screen) or transparency key; background empty or
+  dimmed. AI subject detection is planned.
+- **Presets:** 7 built-in looks, own presets, JSON import / export.
+- **Export:** text (clipboard / .txt, Discord-friendly options), PNG up to 8K with transparency,
+  MP4 / WebM video (also from the webcam).
+- **Fast:** WebGPU with a WebGL2 fallback — 4K sources at 240 FPS (the screen refresh cap) on an RTX 5070 Ti, no per-frame CPU
+  readback.
+
+> **Status: release candidate.** All planned features work except AI subject detection, which
+> needs a model download (see [PLAN.md](PLAN.md)).
 
 ## Runs on Windows
 
@@ -39,7 +57,7 @@ COOP/COEP headers from `vite.config.ts` for precise timers).
 
 GitHub builds the installers for you: **Actions → "Desktop app" → Run workflow**, then
 download `glyphforge-windows` from the finished run (about 10 minutes). Pushing a tag such as
-`v0.1.0` also creates a *draft* release with the installers attached.
+`v1.0.0` also creates a *draft* release with the installers attached.
 
 ### Build it yourself
 

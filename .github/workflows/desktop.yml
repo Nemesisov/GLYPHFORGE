@@ -1,7 +1,7 @@
 # Builds the Windows desktop app (Tauri 2) on GitHub's machines — no local Rust toolchain needed.
 #  - Run it by hand: GitHub → Actions → "Desktop app" → "Run workflow". The installers appear as a
 #    downloadable artifact on the run's page.
-#  - Push a tag like v0.1.0: same build, plus a *draft* release with the installers attached
+#  - Push a tag like v1.0.0: same build, plus a *draft* release with the installers attached
 #    (nothing is public until you publish the draft).
 name: Desktop app
 
