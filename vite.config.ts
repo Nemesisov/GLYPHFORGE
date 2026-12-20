@@ -46,7 +46,10 @@ const isolationHeaders = {
 
 export default defineConfig({
   plugins: [react(), benchCollector()],
-  server: { headers: isolationHeaders },
+  // Desktop app (`npm run tauri:dev`): keep the Rust compiler output visible, and don't reload the
+  // page when cargo writes into src-tauri/.
+  clearScreen: false,
+  server: { headers: isolationHeaders, watch: { ignored: ['**/src-tauri/**'] } },
   preview: { headers: isolationHeaders },
   build: {
     target: 'es2022',
