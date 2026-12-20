@@ -1,0 +1,158 @@
+// Stage 4 + 5 — cells (WebGL2 twin of cells.wgsl). Renders one fragment per cell into
+// MRT: location 0 = RGBA32UI cell (same packing as the WebGPU cell buffer),
+//      location 1 = R32F rain reveal memory (ping-pong).
+uniform highp sampler2D analysis;
+uniform highp sampler2D streams;
+uniform highp sampler2D prevReveal;
+layout(location = 0) out uvec4 outCell;
+layout(location = 1) out vec4 outReveal;
+
+struct Cell {
+  uint glyph;
+  uint flags;
+  vec3 fg;
+  float bright;
+  vec4 bg;
+  float lum;
+};
+
+float subLum(vec4 c) {
+  float l = luma(c.rgb);
+  return (P.glyphB.w & FLAG_INVERT) != 0u ? 1.0 - l : l;
+}
+
+uint brailleBit(uint row, uint col) {
+  return row == 3u ? 6u + col : row + 3u * col;
+}
+
+vec4 loadA(uint x, uint y) {
+  return texelFetch(analysis, ivec2(int(x), int(y)), 0);
+}
+
+Cell imageCell(uint cx, uint cy) {
+  Cell o;
+  o.flags = 0u;
+  o.bright = 1.0;
+  o.bg = vec4(0.0);
+  uint mode = P.modes.x;
+  bool original = P.modes.y == COLOR_ORIGINAL;
+  float threshold = P.adjustB.y;
+
+  if (mode == MODE_BRAILLE) {
+    uint bits = 0u;
+    uint lit = 0u;
+    vec3 sum = vec3(0.0);
+    vec3 litSum = vec3(0.0);
+    float lsum = 0.0;
+    for (uint r = 0u; r < 4u; r++) {
+      for (uint c = 0u; c < 2u; c++) {
+        vec4 t = loadA(cx * 2u + c, cy * 4u + r);
+        float l = subLum(t);
+        lsum += l;
+        sum += t.rgb;
+        if (l > threshold) {
+          bits |= 1u << brailleBit(r, c);
+          lit++;
+          litSum += t.rgb;
+        }
+      }
+    }
+    o.glyph = P.glyphB.x + bits;
+    o.lum = lsum / 8.0;
+    vec3 avg = lit > 0u ? litSum / float(lit) : sum / 8.0;
+    o.fg = original ? avg : P.fg.rgb;
+  } else if (mode == MODE_HALF) {
+    vec4 top = loadA(cx, cy * 2u);
+    vec4 bot = loadA(cx, cy * 2u + 1u);
+    float lt = subLum(top);
+    float lb = subLum(bot);
+    o.lum = 0.5 * (lt + lb);
+    if (original) {
+      o.glyph = P.glyphB.y + 1u;
+      o.fg = top.rgb;
+      o.bg = vec4(bot.rgb, 1.0);
+    } else {
+      uint idx = (lt > threshold ? 1u : 0u) | (lb > threshold ? 2u : 0u);
+      o.glyph = P.glyphB.y + idx;
+      o.fg = P.fg.rgb;
+    }
+  } else {
+    vec4 t = loadA(cx, cy);
+    float l = clamp(subLum(t), 0.0, 1.0);
+    o.lum = l;
+    uint n = max(P.glyphA.y, 1u);
+    o.glyph = P.glyphA.x + min(n - 1u, uint(floor(l * float(n))));
+    o.fg = original ? t.rgb : P.fg.rgb;
+  }
+  return o;
+}
+
+uint rainGlyph(uint cellIndex) {
+  uint n = max(P.glyphA.w, 1u);
+  float phase = rand01(pcg(cellIndex * 7919u + P.frame.y));
+  uint tick = uint(floor(P.adjustB.z * P.rainA.w * (0.5 + phase) + phase * 977.0));
+  return P.glyphA.z + hash3(cellIndex, tick, P.frame.y) % n;
+}
+
+void main() {
+  uvec2 gid = uvec2(gl_FragCoord.xy);
+  uint cols = P.grid.x;
+  uint i = gid.y * cols + gid.x;
+  Cell o = imageCell(gid.x, gid.y);
+  float rv = texelFetch(prevReveal, ivec2(gid), 0).r;
+
+  if ((P.glyphB.w & FLAG_RAIN) != 0u) {
+    float laneLen = float(P.frame.w);
+    uint lane = gid.x;
+    float pos = float(gid.y);
+    if (P.modes.z == 1u) { lane = gid.x; pos = laneLen - 1.0 - float(gid.y); }
+    else if (P.modes.z == 2u) { lane = gid.y; pos = laneLen - 1.0 - float(gid.x); }
+    else if (P.modes.z == 3u) { lane = gid.y; pos = float(gid.x); }
+
+    float t = 0.0;
+    bool head = false;
+    uint spl = P.modes.w;
+    for (uint k = 0u; k < spl; k++) {
+      vec4 s = texelFetch(streams, ivec2(int(lane * spl + k), 0), 0);
+      if (s.w > 0.0) continue;
+      float len = max(2.0, P.rainA.z * s.z);
+      float d = s.x - pos;
+      if (d >= 0.0 && d < len) {
+        t = max(t, 1.0 - d / len);
+        head = head || d < 1.0;
+      }
+    }
+
+    float decay = exp(-P.adjustB.w / max(P.rainB.z, 0.01));
+    rv = max(rv * decay, head ? 1.0 : 0.0);
+
+    float presence = clamp(P.rainB.x + rv * P.rainB.y, 0.0, 1.0);
+    float imageB = presence * o.lum;
+    float rainB = pow(t, 1.6) * mix(0.55, 1.0, o.lum);
+
+    if (head) {
+      o.glyph = rainGlyph(i);
+      o.flags = CELL_MIRROR;
+      o.fg = P.rainHead.rgb;
+      o.bright = P.rainB.w;
+      o.bg = vec4(0.0);
+    } else if (rainB > imageB) {
+      o.glyph = rainGlyph(i);
+      o.flags = CELL_MIRROR;
+      o.fg = P.rainTrail.rgb;
+      o.bright = rainB;
+      o.bg = vec4(0.0);
+    } else {
+      o.bright = presence;
+      o.bg = o.bg * presence;
+    }
+  }
+
+  outCell = uvec4(
+    (o.glyph & 0xffffu) | (o.flags << 16u),
+    packUnorm4(vec4(o.fg, 1.0)),
+    packUnorm4(o.bg),
+    floatBitsToUint(o.bright)
+  );
+  outReveal = vec4(rv, 0.0, 0.0, 1.0);
+}

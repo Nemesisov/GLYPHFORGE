@@ -19,8 +19,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
-    "noImplicitReturns": true,
-    "erasableSyntaxOnly": true
+    "noImplicitReturns": true
   },
   "include": ["src"]
 }
