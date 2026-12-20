@@ -1,0 +1,37 @@
+# deps & builds
+node_modules/
+dist/
+dist-ssr/
+build/
+coverage/
+*.local
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/
+target/
+
+# ML model cache / large test media
+models-cache/
+test-media/large/
+
+# exports created while testing
+exports/
+
+# env & logs
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json
