@@ -50,3 +50,29 @@ Alternatively click **Run benchmark** in the right panel and use **Copy as Markd
   FFmpeg directly).
 - **Which GPU on a dual-GPU laptop:** `DRI_PRIME=1 google-chrome` starts Chrome on the second GPU
   (Mesa drivers); for NVIDIA Optimus use `prime-run google-chrome` (package `nvidia-prime`).
+
+## 5. Desktop app on Linux (optional)
+
+Two ways to get it:
+
+- **From GitHub (no build tools needed):** on the repository page → **Actions** → **Desktop app** →
+  **Run workflow**. After about 10 minutes, download the `glyphforge-Linux` artifact from the
+  finished run, unzip it, then install the `.deb` (`sudo apt install ./GLYPHFORGE_*.deb`) or make
+  the AppImage executable (`chmod +x GLYPHFORGE_*.AppImage`) and start it.
+- **Build it yourself:**
+  ```bash
+  sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libssl-dev librsvg2-dev patchelf
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # Rust; open a new terminal afterwards
+  npm run tauri:dev       # opens the app window (first start compiles for a few minutes)
+  npm run tauri:build     # installers → src-tauri/target/release/bundle/deb and /appimage
+  ```
+
+What to expect: the Linux app runs in **WebKitGTK** (the GNOME web engine), not Chromium. It
+normally has **no WebGPU**, so GLYPHFORGE uses WebGL2 (still on the graphics card). Look at the
+**Performance** panel: "Runtime: Desktop app · WebKitGTK" and the active backend. Hardware video
+export is not available there yet (Milestone 12 adds FFmpeg with NVENC/VAAPI). Please run the
+benchmark in the app and use **Copy as Markdown**.
+
+If the window stays blank or black with the NVIDIA driver: the app already sets
+`WEBKIT_DISABLE_DMABUF_RENDERER=1` for NVIDIA; if it still happens, start it from a terminal and
+send me the output.

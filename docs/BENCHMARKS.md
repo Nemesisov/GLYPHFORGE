@@ -56,12 +56,18 @@ Windows 11 Pro (build 26300) · AMD Ryzen 7 9800X3D · 32 GB RAM · NVIDIA GeFor
 | 2026-12-20 | Windows | NVIDIA GPU (model hidden by the browser) | Firefox 162 | WebGL2 | Synthetic 3840×2160 | 240 | ramp, rain + glow | 3908 | 0.26 | out 1920×1080; no GPU timestamps; PASS ≥60 FPS |
 | 2026-12-20 | Windows | NVIDIA GPU (model hidden by the browser) | Firefox 162 | WebGL2 | Synthetic 3840×2160 | 240 | braille, glow | 4041 | 0.25 | out 1920×1080; no GPU timestamps; PASS ≥30 FPS |
 | 2026-12-20 | Windows | NVIDIA GPU (model hidden by the browser) | Firefox 162 | WebGL2 | Synthetic 3840×2160 | 240 | ramp, no effects | 4518 | 0.22 | out 1920×1080; no GPU timestamps |
+| 2026-12-20 | Windows | NVIDIA GeForce RTX 5070 Ti | Desktop app (Tauri 2) · WebView2 159 | WebGPU | Image 1920×1080 | 200 | ramp, glow | 135 | 7.41 | out 1920×1080; first 20.0 ms; GPU 0.08 ms; PASS ≤100 ms |
+| 2026-12-20 | Windows | NVIDIA GeForce RTX 5070 Ti | Desktop app (Tauri 2) · WebView2 159 | WebGPU | Synthetic 1920×1080 | 240 | ramp, rain + glow | 5484 | 0.18 | out 1920×1080; GPU 0.10 ms; PASS ≥60 FPS |
+| 2026-12-20 | Windows | NVIDIA GeForce RTX 5070 Ti | Desktop app (Tauri 2) · WebView2 159 | WebGPU | Synthetic 3840×2160 | 240 | ramp, rain + glow | 4623 | 0.22 | out 1920×1080; GPU 0.15 ms; PASS ≥60 FPS |
+| 2026-12-20 | Windows | NVIDIA GeForce RTX 5070 Ti | Desktop app (Tauri 2) · WebView2 159 | WebGPU | Synthetic 3840×2160 | 240 | braille, glow | 4097 | 0.24 | out 1920×1080; GPU 0.20 ms; PASS ≥30 FPS |
+| 2026-12-20 | Windows | NVIDIA GeForce RTX 5070 Ti | Desktop app (Tauri 2) · WebView2 159 | WebGPU | Synthetic 3840×2160 | 240 | ramp, no effects | 6894 | 0.15 | out 1920×1080; GPU 0.12 ms |
 
 ## Video export (4K, 3840×2160 @ 60 fps, H.264, 240 columns, rain + glow)
 
 | Date | Browser | Backend | Source | Encoder | Hardware | Speed | × real time | Bitrate (target) |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-20 | Chrome 159 | WebGPU | synthetic 4K, 5 s | avc1.640034 | ✅ NVENC (via Media Foundation) | 133 FPS | **2.22×** | 42.0 (39.8) Mbit/s |
+| 2026-12-20 | Desktop app · WebView2 159 | WebGPU | synthetic 4K, 10 s | avc1.640034 | ✅ NVENC (via Media Foundation) | 140 FPS | **2.34×** | 20.5 MB file, saved via native dialog; verified 3840×2160, 60 fps, 10.00 s |
 | 2026-12-20 | Chrome 159 | WebGL2 | synthetic 4K, 5 s | avc1.640034 | ✅ | 133 FPS | **2.21×** | 41.8 (39.8) Mbit/s |
 | 2026-12-20 | Edge 159 | WebGPU | synthetic 4K, 5 s | avc1.640034 | ✅ | 134 FPS | **2.23×** | 41.8 (39.8) Mbit/s |
 | 2026-12-20 | Chrome 159 | WebGPU | **4K60 H.264 file**, 10 s (decode → GPU → encode) | avc1.640034 | ✅ | 142 FPS | **2.37×** | 40.5 (39.8) Mbit/s |

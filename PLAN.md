@@ -169,7 +169,7 @@ GLYPHFORGE/
 | M9 | Export | text panel (all options, counters), ANSI/HTML/BBCode, PNG/JPG/WEBP/SVG, GIF/MP4/WebM/PNG-ZIP/JSON, terminal players, social size presets | ☐ |
 | M10 | Presets & polish | 20+ presets incl. 4 reference looks, thumbnails, save/import/export, randomize + locks, responsive, accessibility pass | ☐ |
 | M11 | Extra features (§10) | layers, paint mode, FIGlet banner, batch ZIP, webcam live mode, snapshot gallery, region settings, 4-way compare | ☐ |
-| M12 | Desktop build (Tauri 2) | Windows .exe/.msi, Linux .deb/AppImage; native fallbacks where the webview is too slow / lacks WebGPU | ☐ |
+| M12 | Desktop build (Tauri 2) | Windows .exe/.msi, Linux .deb/AppImage; native fallbacks where the webview is too slow / lacks WebGPU | ◐ shell started early (window, native save, icons, installers, CI build) — native wgpu/FFmpeg open |
 | M13 | Final verification & report | /verify pass, README (setup, features, shortcuts), final report with benchmark numbers | ☐ |
 
 ### M1 detailed scope (performance prototype)
@@ -208,7 +208,7 @@ GLYPHFORGE/
 - [x] 1.3 GPU-first rendering & processing; CPU only as fallback (M1)
 - [ ] 1.4 Remaining CPU work in Web Workers / OffscreenCanvas; UI never freezes (M1–M9)
 - [ ] 1.5 100 % local: no backend, no uploads, no tracking (all; verified M13)
-- [ ] 1.6 Platform-agnostic core; file I/O via `src/platform` adapter (M2)
+- [ ] 1.6 Platform-agnostic core; file I/O via `src/platform` adapter (M2) — adapter ✓ for saving (web download / desktop native dialog); file open + clipboard follow in M2/M3
 
 ### §1A GPU performance
 - [x] 1A.1 WebGPU primary backend with WGSL compute shaders (M1)
@@ -243,10 +243,10 @@ GLYPHFORGE/
 - [ ] 1B.1 Milestone 1 prototype: GPU pipeline + matrix rain + live webcam 4K source → 240 columns + 4K video export (M1) — all ✓ except a real 4K webcam test (needs Daniel's camera permission; synthetic 4K source used)
 - [ ] 1B.2 Measured in Chrome/Edge and Firefox on Windows and Linux (M1) — Windows ✓, Linux pending (docs/TESTING-LINUX.md)
 - [x] 1B.3 Decision web vs. desktop recorded with numbers (DECISIONS.md + BENCHMARKS.md) (M1)
-- [ ] 1B.4 Tauri 2 desktop app for Windows + Linux (bonus if web passes, only target if not) (M12)
+- [ ] 1B.4 Tauri 2 desktop app for Windows + Linux (bonus if web passes, only target if not) (M12) — Windows ✓ verified (WebView2 + WebGPU, benchmark, 4K export, native save, text copy); Linux build via GitHub Actions not yet run/tested
 - [ ] 1B.5 Desktop: move what the webview can't do to Rust (wgpu, FFmpeg HW encoders NVENC/AMF/QSV/VAAPI, native dialogs, DnD, multi-core batch) as needed (M12)
 - [ ] 1B.6 Linux WebKitGTK without WebGPU → render path via native wgpu (M12)
-- [ ] 1B.7 Installers: Windows .exe/.msi, Linux .deb + AppImage (M12)
+- [ ] 1B.7 Installers: Windows .exe/.msi, Linux .deb + AppImage (M12) — Windows .exe (2.3 MB) + .msi (2.8 MB) ✓ built, .exe install verified; Linux .deb/AppImage via CI pending
 - [x] 1B.8 Vitest unit tests: luminance mapping (M1)
 - [ ] 1B.9 Vitest unit tests: charset sorting (M4)
 - [ ] 1B.10 Vitest unit tests: dithering (M5)
@@ -502,3 +502,5 @@ GLYPHFORGE/
 - [ ] E11 Audio-file reactive mode (beat from a loaded track, not only microphone)
 - [x] E12 Unattended benchmark `/?bench=auto` (dev only) — results saved to `bench-results/` by the dev server, for browsers/machines without test automation
 - [x] E13 ffmpeg test-clip generator `npm run gen:test-media` (1080p/4K, 30/60 fps, H.264 + VP9)
+- [x] E14 Desktop app started early (Tauri 2 shell, app icon, native "Save as", Windows installers) + runtime shown in the Performance panel
+- [ ] E15 GitHub Actions: CI checks + Windows/Linux installer builds on demand / on tags (written; runs once the repo is on GitHub)
