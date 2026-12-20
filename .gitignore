@@ -15,8 +15,9 @@ target/
 models-cache/
 test-media/large/
 
-# exports created while testing
+# exports / benchmark results created while testing
 exports/
+bench-results/
 
 # env & logs
 .env
