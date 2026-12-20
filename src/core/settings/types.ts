@@ -16,7 +16,8 @@ export type GlyphMode =
   /** 1×2 sub-pixels per cell → ▀ ▄ █ with separate top/bottom colors. */
   | 'halfBlocks';
 
-export type ColorMode = 'mono' | 'original';
+/** mono = one color; gradient = shadow → midtone → highlight by brightness; original = image colors. */
+export type ColorMode = 'mono' | 'gradient' | 'original';
 
 export type RainDirection = 'down' | 'up' | 'left' | 'right';
 
@@ -24,7 +25,7 @@ export interface CharacterSettings {
   mode: GlyphMode;
   /** Ramp used in `ramp` mode. */
   charset: CharsetId;
-  /** Used when `charset === 'custom'` — reserved for Milestone 4. */
+  /** Own ramp (least → most ink), used when `charset === 'custom'`. */
   customChars: string;
   invert: boolean;
   fontFamily: string;
@@ -48,12 +49,23 @@ export interface AdjustSettings {
   saturation: number;
   /** 0..1, sub-pixel on/off threshold for braille and mono half-blocks. */
   threshold: number;
+  /** −1..1 master "Intensity": contrast, ink density, glow and saturation together. 0 = neutral. */
+  intensity: number;
+  /** Ordered (Bayer 4×4) dithering between neighbouring characters / dots. */
+  dither: boolean;
 }
 
 export interface ColorSettings {
   mode: ColorMode;
+  /** Character color in `mono` mode. */
   foreground: string;
+  /** Gradient stops in `gradient` mode (dark, middle and bright image areas). */
+  shadow: string;
+  midtone: string;
+  highlight: string;
   background: string;
+  /** Transparent background (shown as a checkerboard in the preview, kept in PNG export). */
+  transparent: boolean;
 }
 
 export interface RainSettings {

@@ -5,6 +5,7 @@
  * Nothing is read back in the frame loop; `readCells` exists only for text export.
  */
 import { buildGlyphTable, type GlyphTable } from '../../core/charsets/glyph-table';
+import { resolveLook } from '../../core/look/intensity';
 import type { Grid } from '../../core/layout/grid';
 import { initStreams, laneGeometry, STREAMS_PER_LANE, STREAM_FLOATS } from '../../core/rain/streams';
 import type { RenderSettings } from '../../core/settings/types';
@@ -93,7 +94,11 @@ export class WebGpuRenderer implements Renderer {
   }
 
   private configureContext(): void {
-    this.context.configure({ device: this.device, format: this.backend.canvasFormat, alphaMode: 'opaque' });
+    this.context.configure({
+      device: this.device,
+      format: this.backend.canvasFormat,
+      alphaMode: 'premultiplied',
+    });
   }
 
   /**
@@ -111,7 +116,8 @@ export class WebGpuRenderer implements Renderer {
 
   render(input: FrameInput): void {
     if (this.destroyed || this.backend.lost) return;
-    const { settings, grid, layout, source } = input;
+    const { grid, layout, source } = input;
+    const settings = resolveLook(input.settings);
     const device = this.device;
     const pipes = this.backend.pipelines;
 

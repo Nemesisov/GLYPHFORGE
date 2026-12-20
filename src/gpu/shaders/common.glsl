@@ -1,5 +1,5 @@
 // Shared declarations for every GLYPHFORGE GLSL ES 3.00 pass (WebGL2 fallback).
-// Uniform block layout must match src/gpu/params.ts and common.wgsl (19 × vec4, std140).
+// Uniform block layout must match src/gpu/params.ts and common.wgsl (23 × vec4, std140).
 // Texel row 0 of every offscreen texture = top of the image (same as WebGPU); only the final
 // composite to the canvas flips Y.
 
@@ -23,20 +23,42 @@ layout(std140) uniform Params {
   vec4 rainTrail;
   vec4 bloom;      // strength, threshold, knee, spread
   uvec4 frame;     // frame index, seed, lane count, lane length
+  vec4 gradShadow;
+  vec4 gradMid;
+  vec4 gradHigh;
+  vec4 look;       // density bias (Intensity), -, -, -
 } P;
 
 const uint MODE_RAMP = 0u;
 const uint MODE_BRAILLE = 1u;
 const uint MODE_HALF = 2u;
 const uint COLOR_ORIGINAL = 1u;
+const uint COLOR_GRADIENT = 2u;
 const uint FLAG_INVERT = 1u;
 const uint FLAG_RAIN = 2u;
 const uint FLAG_BLOOM = 4u;
+const uint FLAG_DITHER = 8u;
+const uint FLAG_TRANSPARENT = 16u;
 const uint CELL_MIRROR = 1u;
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 float luma(vec3 c) {
   return dot(c, LUMA);
+}
+
+// Shadow -> midtone -> highlight color for an image brightness 0..1.
+vec3 gradientColor(float l) {
+  float t = clamp(l, 0.0, 1.0);
+  return t < 0.5 ? mix(P.gradShadow.rgb, P.gradMid.rgb, t * 2.0) : mix(P.gradMid.rgb, P.gradHigh.rgb, t * 2.0 - 1.0);
+}
+
+// Ordered-dither threshold offset in [-0.5, 0.5) from a 4x4 Bayer matrix.
+float bayer4(uvec2 p) {
+  uint x = p.x & 3u;
+  uint y = p.y & 3u;
+  uint xy = x ^ y;
+  uint v = ((xy & 1u) << 3u) | ((x & 1u) << 2u) | (xy & 2u) | ((x & 2u) >> 1u);
+  return (float(v) + 0.5) / 16.0 - 0.5;
 }
 
 uint pcg(uint v) {

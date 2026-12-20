@@ -10,6 +10,7 @@ import cellsGlsl from '../shaders/cells.glsl?raw';
 import glyphsGlsl from '../shaders/glyphs.glsl?raw';
 import bloomGlsl from '../shaders/bloom.glsl?raw';
 import { buildGlyphTable, type GlyphTable } from '../../core/charsets/glyph-table';
+import { resolveLook } from '../../core/look/intensity';
 import type { Grid } from '../../core/layout/grid';
 import { initStreams, laneGeometry, STREAMS_PER_LANE } from '../../core/rain/streams';
 import type { RenderSettings } from '../../core/settings/types';
@@ -153,7 +154,8 @@ export class WebGl2Renderer implements Renderer {
   render(input: FrameInput): void {
     if (this.destroyed || this.lost) return;
     const gl = this.gl;
-    const { settings, grid, layout, source } = input;
+    const { grid, layout, source } = input;
+    const settings = resolveLook(input.settings);
     const P = this.programs;
 
     const table = this.ensureTable(settings);

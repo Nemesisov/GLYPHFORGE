@@ -29,4 +29,30 @@ describe('migrateSettings', () => {
     s.rain.enabled = true;
     expect(migrateSettings(JSON.parse(JSON.stringify(s)))).toEqual(s);
   });
+
+  it('drops unknown enum values and malformed colors', () => {
+    const s = migrateSettings({
+      characters: { mode: 'sideways', charset: 'custom', customChars: ' .oO@' },
+      color: { mode: 'gradient', shadow: 'red', highlight: '#ABCDEF' },
+      rain: { direction: 'diagonal', charset: 'nope' },
+    });
+    const d = defaultSettings();
+    expect(s.characters.mode).toBe(d.characters.mode);
+    expect(s.characters.charset).toBe('custom');
+    expect(s.characters.customChars).toBe(' .oO@');
+    expect(s.color.mode).toBe('gradient');
+    expect(s.color.shadow).toBe(d.color.shadow);
+    expect(s.color.highlight).toBe('#ABCDEF');
+    expect(s.rain.direction).toBe(d.rain.direction);
+    expect(s.rain.charset).toBe(d.rain.charset);
+  });
+
+  it('fills in fields added after a settings file was saved', () => {
+    const old = { characters: { mode: 'braille' }, adjust: { columns: 120 }, color: { mode: 'mono' } };
+    const s = migrateSettings(old);
+    expect(s.adjust.intensity).toBe(0);
+    expect(s.adjust.dither).toBe(false);
+    expect(s.color.transparent).toBe(false);
+    expect(s.characters.mode).toBe('braille');
+  });
 });

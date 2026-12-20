@@ -20,11 +20,17 @@ export function defaultSettings(): RenderSettings {
       exposure: 0,
       saturation: 1,
       threshold: 0.5,
+      intensity: 0,
+      dither: false,
     },
     color: {
       mode: 'mono',
       foreground: '#d8ffe9',
+      shadow: '#0b3d2e',
+      midtone: '#22ff77',
+      highlight: '#f2fff6',
       background: '#050807',
+      transparent: false,
     },
     rain: {
       enabled: false,

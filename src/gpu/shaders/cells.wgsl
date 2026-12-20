@@ -17,9 +17,26 @@ struct Cell {
   lum: f32,
 }
 
+// Brightness that picks the glyph: inverted on request, plus the Intensity density bias.
 fn subLum(c: vec4f) -> f32 {
   let l = luma(c.rgb);
-  return select(l, 1.0 - l, (P.glyphB.w & FLAG_INVERT) != 0u);
+  return select(l, 1.0 - l, (P.glyphB.w & FLAG_INVERT) != 0u) + P.look.x;
+}
+
+// Ordered-dither offset for an analysis texel (0 when dithering is off).
+fn ditherAt(p: vec2u) -> f32 {
+  return select(0.0, bayer4(p), (P.glyphB.w & FLAG_DITHER) != 0u);
+}
+
+// Character color for a patch of the image with average color `c`.
+fn inkColor(c: vec3f) -> vec3f {
+  if (P.modes.y == COLOR_ORIGINAL) {
+    return c;
+  }
+  if (P.modes.y == COLOR_GRADIENT) {
+    return gradientColor(luma(c));
+  }
+  return P.fg.rgb;
 }
 
 // Unicode braille dot numbering: rows 0..2 → bits 0..2 (left) / 3..5 (right), row 3 → bits 6 / 7.
@@ -47,11 +64,12 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
     var lsum = 0.0;
     for (var r = 0u; r < 4u; r++) {
       for (var c = 0u; c < 2u; c++) {
-        let t = textureLoad(analysis, vec2u(cx * 2u + c, cy * 4u + r), 0);
+        let p = vec2u(cx * 2u + c, cy * 4u + r);
+        let t = textureLoad(analysis, p, 0);
         let l = subLum(t);
         lsum += l;
         sum += t.rgb;
-        if (l > threshold) {
+        if (l > threshold + 0.6 * ditherAt(p)) {
           bits |= 1u << brailleBit(r, c);
           lit++;
           litSum += t.rgb;
@@ -61,7 +79,7 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
     o.glyph = P.glyphB.x + bits;
     o.lum = lsum / 8.0;
     let avg = select(sum / 8.0, litSum / f32(max(lit, 1u)), lit > 0u);
-    o.fg = select(P.fg.rgb, avg, original);
+    o.fg = inkColor(avg);
   } else if (mode == MODE_HALF) {
     let top = textureLoad(analysis, vec2u(cx, cy * 2u), 0);
     let bot = textureLoad(analysis, vec2u(cx, cy * 2u + 1u), 0);
@@ -73,17 +91,20 @@ fn imageCell(cx: u32, cy: u32) -> Cell {
       o.fg = top.rgb;
       o.bg = vec4f(bot.rgb, 1.0);
     } else {
-      let idx = select(0u, 1u, lt > threshold) | select(0u, 2u, lb > threshold);
+      let tt = threshold + 0.6 * ditherAt(vec2u(cx, cy * 2u));
+      let tb = threshold + 0.6 * ditherAt(vec2u(cx, cy * 2u + 1u));
+      let idx = select(0u, 1u, lt > tt) | select(0u, 2u, lb > tb);
       o.glyph = P.glyphB.y + idx;
-      o.fg = P.fg.rgb;
+      o.fg = inkColor(0.5 * (top.rgb + bot.rgb));
     }
   } else {
     let t = textureLoad(analysis, vec2u(cx, cy), 0);
     let l = clamp(subLum(t), 0.0, 1.0);
     o.lum = l;
     let n = max(P.glyphA.y, 1u);
-    o.glyph = P.glyphA.x + min(n - 1u, u32(floor(l * f32(n))));
-    o.fg = select(P.fg.rgb, t.rgb, original);
+    let ld = clamp(l + ditherAt(vec2u(cx, cy)) / f32(n), 0.0, 1.0);
+    o.glyph = P.glyphA.x + min(n - 1u, u32(floor(ld * f32(n))));
+    o.fg = inkColor(t.rgb);
   }
   return o;
 }

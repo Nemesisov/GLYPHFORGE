@@ -16,9 +16,20 @@ struct Cell {
   float lum;
 };
 
+// Brightness that picks the glyph: inverted on request, plus the Intensity density bias.
 float subLum(vec4 c) {
   float l = luma(c.rgb);
-  return (P.glyphB.w & FLAG_INVERT) != 0u ? 1.0 - l : l;
+  return ((P.glyphB.w & FLAG_INVERT) != 0u ? 1.0 - l : l) + P.look.x;
+}
+
+float ditherAt(uvec2 p) {
+  return (P.glyphB.w & FLAG_DITHER) != 0u ? bayer4(p) : 0.0;
+}
+
+vec3 inkColor(vec3 c) {
+  if (P.modes.y == COLOR_ORIGINAL) return c;
+  if (P.modes.y == COLOR_GRADIENT) return gradientColor(luma(c));
+  return P.fg.rgb;
 }
 
 uint brailleBit(uint row, uint col) {
@@ -46,11 +57,12 @@ Cell imageCell(uint cx, uint cy) {
     float lsum = 0.0;
     for (uint r = 0u; r < 4u; r++) {
       for (uint c = 0u; c < 2u; c++) {
-        vec4 t = loadA(cx * 2u + c, cy * 4u + r);
+        uvec2 p = uvec2(cx * 2u + c, cy * 4u + r);
+        vec4 t = loadA(p.x, p.y);
         float l = subLum(t);
         lsum += l;
         sum += t.rgb;
-        if (l > threshold) {
+        if (l > threshold + 0.6 * ditherAt(p)) {
           bits |= 1u << brailleBit(r, c);
           lit++;
           litSum += t.rgb;
@@ -60,7 +72,7 @@ Cell imageCell(uint cx, uint cy) {
     o.glyph = P.glyphB.x + bits;
     o.lum = lsum / 8.0;
     vec3 avg = lit > 0u ? litSum / float(lit) : sum / 8.0;
-    o.fg = original ? avg : P.fg.rgb;
+    o.fg = inkColor(avg);
   } else if (mode == MODE_HALF) {
     vec4 top = loadA(cx, cy * 2u);
     vec4 bot = loadA(cx, cy * 2u + 1u);
@@ -72,17 +84,20 @@ Cell imageCell(uint cx, uint cy) {
       o.fg = top.rgb;
       o.bg = vec4(bot.rgb, 1.0);
     } else {
-      uint idx = (lt > threshold ? 1u : 0u) | (lb > threshold ? 2u : 0u);
+      float tt = threshold + 0.6 * ditherAt(uvec2(cx, cy * 2u));
+      float tb = threshold + 0.6 * ditherAt(uvec2(cx, cy * 2u + 1u));
+      uint idx = (lt > tt ? 1u : 0u) | (lb > tb ? 2u : 0u);
       o.glyph = P.glyphB.y + idx;
-      o.fg = P.fg.rgb;
+      o.fg = inkColor(0.5 * (top.rgb + bot.rgb));
     }
   } else {
     vec4 t = loadA(cx, cy);
     float l = clamp(subLum(t), 0.0, 1.0);
     o.lum = l;
     uint n = max(P.glyphA.y, 1u);
-    o.glyph = P.glyphA.x + min(n - 1u, uint(floor(l * float(n))));
-    o.fg = original ? t.rgb : P.fg.rgb;
+    float ld = clamp(l + ditherAt(uvec2(cx, cy)) / float(n), 0.0, 1.0);
+    o.glyph = P.glyphA.x + min(n - 1u, uint(floor(ld * float(n))));
+    o.fg = inkColor(t.rgb);
   }
   return o;
 }

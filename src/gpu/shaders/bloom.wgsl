@@ -1,6 +1,7 @@
 // Stage 7 — glow / bloom (dual-filter blur chain) and final composite to the canvas.
 // fsPrefilter: scene → ½ res with soft threshold. fsDown: ½ → ¼ … fsUp: additive tent upsample.
-// fsComposite: scene + bloom × strength, clamped to the display range.
+// fsComposite: scene + bloom × strength, clamped to the display range. Premultiplied alpha:
+// opaque unless the background is transparent; glow then stays visible as its own coverage.
 
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var srcTex: texture_2d<f32>;
@@ -57,9 +58,15 @@ fn fsUp(in: FullscreenOut) -> @location(0) vec4f {
 
 @fragment
 fn fsComposite(in: FullscreenOut) -> @location(0) vec4f {
-  var c = textureLoad(sceneTex, vec2u(in.pos.xy), 0).rgb;
+  let scene = textureLoad(sceneTex, vec2u(in.pos.xy), 0);
+  var c = scene.rgb;
   if ((P.glyphB.w & FLAG_BLOOM) != 0u) {
     c += s(in.uv) * P.bloom.x;
   }
-  return vec4f(clamp(c, vec3f(0.0), vec3f(1.0)), 1.0);
+  c = clamp(c, vec3f(0.0), vec3f(1.0));
+  var a = 1.0;
+  if ((P.glyphB.w & FLAG_TRANSPARENT) != 0u) {
+    a = clamp(max(scene.a, max(c.r, max(c.g, c.b))), 0.0, 1.0);
+  }
+  return vec4f(c, a);
 }

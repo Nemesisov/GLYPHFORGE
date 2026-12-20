@@ -20,12 +20,14 @@ export type CharsetId =
   | 'katakana'
   | 'dots'
   | 'slashes'
-  | 'squares';
+  | 'squares'
+  /** The user's own ramp (`characters.customChars`). */
+  | 'custom';
 
 /** Charsets that are not a luminance ramp but a sub-cell encoding handled by a special glyph mode. */
 export type SpecialCharset = 'halfBlocks' | 'braille';
 
-export const CHARSET_RAMPS: Record<Exclude<CharsetId, SpecialCharset>, string> = {
+export const CHARSET_RAMPS: Record<Exclude<CharsetId, SpecialCharset | 'custom'>, string> = {
   standard: ' .,:;+*?%S#@',
   // Paul Bourke's 70-level ramp, reversed to dark → bright.
   detailed: ' .\'`^",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$',

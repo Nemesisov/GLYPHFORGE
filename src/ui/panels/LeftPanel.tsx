@@ -7,7 +7,7 @@ import { strings } from '../../i18n';
 import { useAppStore } from '../../state/app-store';
 import { useSettingsStore } from '../../state/settings-store';
 import { Slider } from '../components/Slider';
-import { Button, ColorField, Section, Select, Toggle } from '../components/controls';
+import { Button, ColorField, Section, Select, TextField, Toggle } from '../components/controls';
 import { getEngine } from '../engine-ref';
 import { loadUrl, openFilePicker, startSynthetic, startWebcam } from '../source-actions';
 
@@ -29,6 +29,7 @@ const RAMP_CHARSETS: CharsetId[] = [
   'dots',
   'slashes',
   'squares',
+  'custom',
 ];
 const charsetOptions = RAMP_CHARSETS.map((id) => ({ value: id, label: S.characters.charsets[id] }));
 
@@ -161,13 +162,36 @@ function CharactersSection() {
         disabled={c.mode !== 'ramp'}
         onChange={(charset) => patch('characters', { charset })}
       />
+      {c.mode === 'ramp' && c.charset === 'custom' && (
+        <TextField
+          label={S.characters.customChars}
+          tooltip={S.characters.customCharsHint}
+          placeholder={S.characters.customCharsPlaceholder}
+          value={c.customChars}
+          onChange={(customChars) => patch('characters', { customChars })}
+        />
+      )}
       <Toggle
         label={S.characters.invert}
         tooltip={S.characters.invertHint}
         checked={c.invert}
         onChange={(invert) => patch('characters', { invert })}
       />
+      <DitherToggle />
     </Section>
+  );
+}
+
+function DitherToggle() {
+  const dither = useSettingsStore((s) => s.settings.adjust.dither);
+  const patch = useSettingsStore((s) => s.patch);
+  return (
+    <Toggle
+      label={S.characters.dither}
+      tooltip={S.characters.ditherHint}
+      checked={dither}
+      onChange={(v) => patch('adjust', { dither: v })}
+    />
   );
 }
 
@@ -177,6 +201,15 @@ function AdjustSection() {
   const d = D.adjust;
   return (
     <Section title={S.sections.adjustments}>
+      <Slider
+        label={S.adjust.intensity}
+        tooltip={S.adjust.intensityHint}
+        value={a.intensity}
+        min={-1}
+        max={1}
+        defaultValue={d.intensity}
+        onChange={(intensity) => patch('adjust', { intensity })}
+      />
       <Slider
         label={S.adjust.columns}
         tooltip={S.adjust.columnsHint}
@@ -256,21 +289,61 @@ function ColorSection() {
         label={S.color.mode}
         tooltip={S.color.modeHint}
         value={c.mode}
-        options={(['mono', 'original'] as const).map((m) => ({ value: m, label: S.color.modes[m] }))}
+        options={(['mono', 'gradient', 'original'] as const).map((m) => ({
+          value: m,
+          label: S.color.modes[m],
+        }))}
         onChange={(mode) => patch('color', { mode })}
       />
-      <ColorField
-        label={S.color.foreground}
-        tooltip={S.color.foregroundHint}
-        value={c.foreground}
-        onChange={(foreground) => patch('color', { foreground })}
+      {c.mode === 'mono' && (
+        <ColorField
+          label={S.color.foreground}
+          tooltip={S.color.foregroundHint}
+          value={c.foreground}
+          onChange={(foreground) => patch('color', { foreground })}
+        />
+      )}
+      {c.mode === 'gradient' && (
+        <>
+          <ColorField
+            label={S.color.highlight}
+            tooltip={S.color.highlightHint}
+            value={c.highlight}
+            onChange={(highlight) => patch('color', { highlight })}
+          />
+          <ColorField
+            label={S.color.midtone}
+            tooltip={S.color.midtoneHint}
+            value={c.midtone}
+            onChange={(midtone) => patch('color', { midtone })}
+          />
+          <ColorField
+            label={S.color.shadow}
+            tooltip={S.color.shadowHint}
+            value={c.shadow}
+            onChange={(shadow) => patch('color', { shadow })}
+          />
+          <div
+            className="gradient-preview"
+            aria-hidden="true"
+            style={{ background: `linear-gradient(90deg, ${c.shadow}, ${c.midtone}, ${c.highlight})` }}
+          />
+        </>
+      )}
+      <Toggle
+        label={S.color.transparent}
+        tooltip={S.color.transparentHint}
+        checked={c.transparent}
+        onChange={(transparent) => patch('color', { transparent })}
       />
-      <ColorField
-        label={S.color.background}
-        tooltip={S.color.backgroundHint}
-        value={c.background}
-        onChange={(background) => patch('color', { background })}
-      />
+      {!c.transparent && (
+        <ColorField
+          label={S.color.background}
+          tooltip={S.color.backgroundHint}
+          value={c.background}
+          onChange={(background) => patch('color', { background })}
+        />
+      )}
     </Section>
   );
 }

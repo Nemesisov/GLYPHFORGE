@@ -24,8 +24,12 @@ export interface GlyphTable {
 /** Ramp glyphs for a charset id; special (sub-cell) charsets fall back to the standard ramp. */
 export function rampGlyphs(charset: CharsetId, customChars = ''): string[] {
   if (charset === 'braille' || charset === 'halfBlocks') return splitGlyphs(CHARSET_RAMPS.standard);
-  const custom = customChars.length > 0 ? uniqueGlyphs(splitGlyphs(customChars)) : null;
-  return custom ?? uniqueGlyphs(splitGlyphs(CHARSET_RAMPS[charset]));
+  if (charset === 'custom') {
+    // Line breaks / tabs can't be drawn in a cell; a single glyph is not a ramp.
+    const custom = uniqueGlyphs(splitGlyphs(customChars.replace(/\s/g, (c) => (c === ' ' ? c : ''))));
+    return custom.length >= 2 ? custom : splitGlyphs(CHARSET_RAMPS.standard);
+  }
+  return uniqueGlyphs(splitGlyphs(CHARSET_RAMPS[charset]));
 }
 
 export function buildGlyphTable(settings: RenderSettings): GlyphTable {
@@ -43,7 +47,7 @@ export function buildGlyphTable(settings: RenderSettings): GlyphTable {
   let rainStart = -1;
   let rainCount = 0;
   if (rain.enabled) {
-    const rainGlyphs = rampGlyphs(rain.charset).filter((g) => g.trim().length > 0);
+    const rainGlyphs = rampGlyphs(rain.charset, characters.customChars).filter((g) => g.trim().length > 0);
     rainCount = rainGlyphs.length;
     rainStart = add(rainGlyphs);
   }

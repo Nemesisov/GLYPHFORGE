@@ -21,9 +21,13 @@ void main() {
   // Default framebuffer has its origin bottom-left; offscreen textures are top-down.
   ivec2 px = ivec2(int(gl_FragCoord.x), int(targetSize.y) - 1 - int(gl_FragCoord.y));
   vec2 uv = (vec2(px) + 0.5) / targetSize;
-  vec3 c = texelFetch(sceneTex, px, 0).rgb;
+  vec4 scene = texelFetch(sceneTex, px, 0);
+  vec3 c = scene.rgb;
   if ((P.glyphB.w & FLAG_BLOOM) != 0u) c += s(uv) * P.bloom.x;
-  outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+  c = clamp(c, 0.0, 1.0);
+  // Premultiplied alpha: opaque unless the background is transparent.
+  float a = (P.glyphB.w & FLAG_TRANSPARENT) != 0u ? clamp(max(scene.a, max(c.r, max(c.g, c.b))), 0.0, 1.0) : 1.0;
+  outColor = vec4(c, a);
 #else
   vec2 uv = gl_FragCoord.xy / targetSize;
   #ifdef PREFILTER

@@ -15,11 +15,12 @@ import {
 import { WebGl2Renderer } from './renderer';
 
 export const GL_CONTEXT_ATTRIBUTES = (powerPreference: GpuPreference): WebGLContextAttributes => ({
-  alpha: false,
+  // Alpha channel for the transparent-background option; the composite writes premultiplied color.
+  alpha: true,
   antialias: false,
   depth: false,
   stencil: false,
-  premultipliedAlpha: false,
+  premultipliedAlpha: true,
   preserveDrawingBuffer: false,
   powerPreference,
 });

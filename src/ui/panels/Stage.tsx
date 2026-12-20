@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type PointerEvent, type Wh
 import { Engine } from '../../engine/engine';
 import { strings } from '../../i18n';
 import { useAppStore } from '../../state/app-store';
-import { getSettings } from '../../state/settings-store';
+import { getSettings, useSettingsStore } from '../../state/settings-store';
 import { describeBackendError } from '../backend-errors';
 import { getEngine, setEngine } from '../engine-ref';
 import { loadFile, openFilePicker, startSynthetic, startWebcam } from '../source-actions';
@@ -24,6 +24,7 @@ export function Stage() {
   const pan = useAppStore((s) => s.pan);
   const zoomed = useAppStore((s) => s.zoomed);
   const stats = useAppStore((s) => s.stats);
+  const transparent = useSettingsStore((s) => s.settings.color.transparent);
 
   // Create the engine once.
   useEffect(() => {
@@ -106,7 +107,7 @@ export function Stage() {
   return (
     <main
       ref={stageRef}
-      className={`stage${dragging ? ' is-dragging' : ''}${zoomed ? ' is-zoomed' : ''}`}
+      className={`stage${dragging ? ' is-dragging' : ''}${zoomed ? ' is-zoomed' : ''}${transparent ? ' is-transparent' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);

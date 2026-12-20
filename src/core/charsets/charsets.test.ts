@@ -21,8 +21,17 @@ describe('charset presets', () => {
   it('removes duplicates keeping order', () => {
     expect(uniqueGlyphs(['a', 'b', 'a', 'c', 'b'])).toEqual(['a', 'b', 'c']);
   });
-  it('prefers custom characters when given', () => {
-    expect(rampGlyphs('standard', ' xX')).toEqual([' ', 'x', 'X']);
+  it('uses custom characters only for the custom charset', () => {
+    expect(rampGlyphs('custom', ' xX')).toEqual([' ', 'x', 'X']);
+    expect(rampGlyphs('custom', 'aab')).toEqual(['a', 'b']);
+    expect(rampGlyphs('custom', ' .' + String.fromCharCode(10) + 'o' + String.fromCharCode(9) + 'O')).toEqual(
+      [' ', '.', 'o', 'O'],
+    );
+    expect(rampGlyphs('standard', ' xX')).toEqual(splitGlyphs(CHARSET_RAMPS.standard));
+  });
+  it('falls back to the standard ramp when the custom ramp is too short', () => {
+    expect(rampGlyphs('custom', '')).toEqual(splitGlyphs(CHARSET_RAMPS.standard));
+    expect(rampGlyphs('custom', 'xxx')).toEqual(splitGlyphs(CHARSET_RAMPS.standard));
   });
 });
 

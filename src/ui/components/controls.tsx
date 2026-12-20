@@ -162,6 +162,42 @@ export function ColorField({
   );
 }
 
+export function TextField({
+  label,
+  value,
+  onChange,
+  tooltip,
+  placeholder,
+  maxLength = 256,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  tooltip?: string;
+  placeholder?: string;
+  maxLength?: number;
+}) {
+  const id = useId();
+  return (
+    <div className="control text-field" title={tooltip}>
+      <label htmlFor={id} className="control-label">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="text"
+        className="text-input"
+        value={value}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
 export function Button({
   children,
   onClick,

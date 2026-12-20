@@ -33,7 +33,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 | M0 | Kickoff: scaffold, tooling, git | ✅ |
 | M1 | GPU core + decision gate + desktop app | ✅ |
 | M2 | Everyday use: undo/redo, autosave, canvas zoom, input polish | ✅ |
-| M3 | Look: Intensity, gradient colors, background, custom characters | ☐ |
+| M3 | Look: Intensity, gradient colors, background, custom characters | ✅ |
 | M4 | Gradient flow animation | ☐ |
 | M5 | Real export panel: text, PNG, video | ☐ |
 | M6 | Presets incl. the 4 reference looks | ☐ |
@@ -66,11 +66,11 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 - [x] Top bar: Open, Undo, Redo, Export; Performance/benchmark tucked away
 
 ### M3 — Look
-- [ ] **Intensity** master slider (contrast + density + glow + saturation together)
-- [ ] Gradient colors: shadow / midtone / highlight pickers
-- [ ] Background: color or transparent
-- [ ] Custom characters (type your own ramp)
-- [ ] Ordered (Bayer) dithering toggle
+- [x] **Intensity** master slider (contrast + density + glow + saturation together)
+- [x] Gradient colors: shadow / midtone / highlight pickers
+- [x] Background: color or transparent (checkerboard preview)
+- [x] Custom characters (type your own ramp)
+- [x] Ordered (Bayer) dithering toggle
 
 ### M4 — Animation
 - [ ] Gradient flow: colors move across the art (speed, direction)

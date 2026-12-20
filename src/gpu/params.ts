@@ -4,21 +4,24 @@
  * Keep in sync with `shaders/common.wgsl` and `shaders/common.glsl`.
  */
 import type { GlyphTable } from '../core/charsets/glyph-table';
+import { densityBias } from '../core/look/intensity';
 import { hexToRgb } from '../core/color/hex';
 import type { ArtLayout, Grid } from '../core/layout/grid';
 import { STREAMS_PER_LANE } from '../core/rain/streams';
 import type { RenderSettings } from '../core/settings/types';
 
-export const PARAM_VEC4S = 19;
+export const PARAM_VEC4S = 23;
 export const PARAMS_BYTES = PARAM_VEC4S * 16;
 
 export const GLYPH_MODE_ID = { ramp: 0, braille: 1, halfBlocks: 2 } as const;
-export const COLOR_MODE_ID = { mono: 0, original: 1 } as const;
+export const COLOR_MODE_ID = { mono: 0, original: 1, gradient: 2 } as const;
 export const RAIN_DIRECTION_ID = { down: 0, up: 1, left: 2, right: 3 } as const;
 
 export const FLAG_INVERT = 1;
 export const FLAG_RAIN = 2;
 export const FLAG_BLOOM = 4;
+export const FLAG_DITHER = 8;
+export const FLAG_TRANSPARENT = 16;
 
 /** Seconds for a cell lit by a passing rain head to fade back to the settle level. */
 export const RAIN_REVEAL_DECAY = 1.2;
@@ -86,7 +89,9 @@ export class ParamsBlock {
     const flags =
       (s.characters.invert ? FLAG_INVERT : 0) |
       (s.rain.enabled && table.rainCount > 0 ? FLAG_RAIN : 0) |
-      (s.bloom.enabled ? FLAG_BLOOM : 0);
+      (s.bloom.enabled ? FLAG_BLOOM : 0) |
+      (s.adjust.dither ? FLAG_DITHER : 0) |
+      (s.color.transparent ? FLAG_TRANSPARENT : 0);
 
     this.setU(0, grid.cols, grid.rows, grid.subX, grid.subY);
     this.setU(1, table.rampStart, table.rampCount, table.rainStart, table.rainCount);
@@ -118,6 +123,10 @@ export class ParamsBlock {
     const b = s.bloom;
     this.setF(17, b.strength, b.threshold, Math.max(0.05, b.threshold * 0.5), 1 + b.radius * 1.5);
     this.setU(18, p.frameIndex, p.seed, p.laneCount, p.laneLength);
+    this.setColor(19, s.color.shadow);
+    this.setColor(20, s.color.midtone);
+    this.setColor(21, s.color.highlight);
+    this.setF(22, densityBias(a.intensity), 0, 0, 0);
     return this.buffer;
   }
 }
