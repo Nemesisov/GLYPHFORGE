@@ -1,0 +1,9 @@
+:root {
+  color-scheme: dark;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  background: #0a0d0c;
+  color: #d7e2dc;
+}
+body {
+  margin: 0;
+}

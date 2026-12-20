@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+reference
+test-media
+src-tauri/target
+package-lock.json
+*.md
