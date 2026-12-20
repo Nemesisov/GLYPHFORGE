@@ -1,10 +1,17 @@
-import { strings } from './i18n';
+import { LeftPanel } from './ui/panels/LeftPanel';
+import { RightPanel } from './ui/panels/RightPanel';
+import { Stage } from './ui/panels/Stage';
+import { TopBar } from './ui/panels/TopBar';
 
 export function App() {
   return (
-    <main className="app">
-      <h1>{strings.app.name}</h1>
-      <p>{strings.app.tagline}</p>
-    </main>
+    <div className="app">
+      <TopBar />
+      <div className="workspace">
+        <LeftPanel />
+        <Stage />
+        <RightPanel />
+      </div>
+    </div>
   );
 }
