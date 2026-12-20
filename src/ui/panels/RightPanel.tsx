@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { reportToMarkdown, runBenchmark, type BenchReport } from '../../bench/benchmark';
+import { browserLabel, webviewLabel } from '../../bench/environment';
 import { cellsToText } from '../../core/text-export/plain';
 import { hasWebCodecs } from '../../export/capabilities';
 import type { ExportCodec, ExportSource, VideoExportResult } from '../../export/video-export';
@@ -7,24 +8,19 @@ import type { BackendChoice } from '../../gpu/detect';
 import type { GpuPreference } from '../../gpu/types';
 import { strings } from '../../i18n';
 import { useAppStore } from '../../state/app-store';
+import { isDesktop } from '../../platform';
 import { getSettings } from '../../state/settings-store';
 import { Button, Section, Select, Stat } from '../components/controls';
 import { describeBackendError } from '../backend-errors';
 import { getEngine } from '../engine-ref';
 import { gpuLabel } from '../gpu-label';
+import { useSaveFile } from '../use-save-file';
 
 const S = strings;
 const f1 = (v: number) => v.toFixed(1);
 const f2 = (v: number) => v.toFixed(2);
 
-function downloadBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
+const runtime = isDesktop() ? S.perf.runtimeDesktop(webviewLabel()) : S.perf.runtimeWeb(browserLabel());
 
 function PerformanceSection() {
   const info = useAppStore((s) => s.gpuInfo);
@@ -39,6 +35,7 @@ function PerformanceSection() {
   const maxStage = Math.max(0.001, ...(stats?.gpu?.map((s) => s.ms) ?? [0]));
   return (
     <Section title={S.sections.performance}>
+      <Stat label={S.perf.runtime} value={runtime} />
       <Stat
         label={S.perf.active}
         value={info ? S.perf.backends[info.backend] : status === 'starting' ? S.perf.starting : S.common.none}
@@ -129,6 +126,7 @@ function BenchmarkSection() {
   const [progress, setProgress] = useState<string | null>(null);
   const [report, setReport] = useState<BenchReport | null>(null);
   const [copied, setCopied] = useState(false);
+  const saver = useSaveFile();
 
   const run = async () => {
     const engine = getEngine();
@@ -193,15 +191,17 @@ function BenchmarkSection() {
             </Button>
             <Button
               onClick={() =>
-                downloadBlob(
-                  new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
-                  `glyphforge-benchmark-${report.date}.json`,
-                )
+                void saver.save(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }), {
+                  name: `glyphforge-benchmark-${report.date}.json`,
+                  filterName: S.fileTypes.json,
+                  extensions: ['json'],
+                })
               }
             >
-              {S.bench.downloadJson}
+              {isDesktop() ? S.bench.saveJson : S.bench.downloadJson}
             </Button>
           </div>
+          {saver.message && <p className="hint">{saver.message}</p>}
         </>
       )}
     </Section>
@@ -218,15 +218,15 @@ function ExportSection() {
   const [duration, setDuration] = useState<'5' | '10' | '20'>('10');
   const [src, setSrc] = useState<'synthetic' | 'current'>('synthetic');
   const [progress, setProgress] = useState<string | null>(null);
-  const [result, setResult] = useState<(VideoExportResult & { url: string }) | null>(null);
+  const [result, setResult] = useState<VideoExportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const saver = useSaveFile();
 
   const run = async () => {
     const engine = getEngine();
     const backend = engine?.gpuBackend;
     if (!engine || !backend) return;
     setError(null);
-    if (result) URL.revokeObjectURL(result.url);
     setResult(null);
     let source: ExportSource = { kind: 'synthetic', width: 3840, height: 2160 };
     const cur = engine.currentSource;
@@ -260,7 +260,7 @@ function ExportSection() {
           },
         }),
       );
-      setResult({ ...r, url: URL.createObjectURL(r.blob) });
+      setResult(r);
       console.info('[GLYPHFORGE] export', { ...r, blob: undefined });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -348,9 +348,18 @@ function ExportSection() {
           />
           {!result.hardware && <p className="hint">{S.exportTest.softwareHint}</p>}
           <Stat label={S.exportTest.size} value={`${(result.bytes / 1e6).toFixed(1)} MB`} />
-          <a className="btn btn-default" href={result.url} download={`glyphforge-export.${result.extension}`}>
-            {S.common.download}
-          </a>
+          <Button
+            onClick={() =>
+              void saver.save(result.blob, {
+                name: `glyphforge-export.${result.extension}`,
+                filterName: S.fileTypes[result.extension],
+                extensions: [result.extension],
+              })
+            }
+          >
+            {saver.label}
+          </Button>
+          {saver.message && <p className="hint">{saver.message}</p>}
         </div>
       )}
     </Section>

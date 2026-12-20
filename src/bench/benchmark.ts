@@ -8,7 +8,7 @@ import type { RenderSettings } from '../core/settings/types';
 import { frameLayout } from '../engine/frame-layout';
 import type { GpuBackend, Renderer, SourceFrame, StageTiming } from '../gpu/types';
 import type { SourceHandle } from '../media/sources';
-import { browserLabel, osLabel } from './environment';
+import { osLabel, runtimeLabel } from './environment';
 
 export const BENCH_OUT_W = 1920;
 export const BENCH_OUT_H = 1080;
@@ -329,7 +329,7 @@ export async function runBenchmark(backend: GpuBackend, opts: BenchOptions): Pro
   return {
     date: new Date().toISOString().slice(0, 10),
     os: osLabel(),
-    browser: browserLabel(),
+    browser: runtimeLabel(),
     gpu: opts.gpuLabel,
     backend:
       backend.info.backend === 'webgpu' ? 'WebGPU' : backend.info.backend === 'webgl2' ? 'WebGL2' : 'CPU',

@@ -1,4 +1,5 @@
 /** Short OS / browser labels for benchmark reports (from the user agent; nothing leaves the machine). */
+import { isDesktop } from '../platform';
 
 export function browserLabel(ua: string = navigator.userAgent): string {
   const edge = /Edg\/(\d+)/.exec(ua);
@@ -22,4 +23,18 @@ export function osLabel(ua: string = navigator.userAgent): string {
   if (/Linux/.test(ua)) return 'Linux';
   if (/Mac OS X/.test(ua)) return 'macOS';
   return 'Unknown OS';
+}
+
+/** Engine behind the desktop app's window: WebView2 (Chromium) on Windows, WebKitGTK on Linux. */
+export function webviewLabel(ua: string = navigator.userAgent): string {
+  const edge = /Edg\/(\d+)/.exec(ua);
+  if (edge) return `WebView2 ${edge[1]}`;
+  if (/AppleWebKit/.test(ua) && /Linux/.test(ua) && !/Chrome\//.test(ua)) return 'WebKitGTK';
+  if (/AppleWebKit/.test(ua) && /Mac OS X/.test(ua)) return 'WKWebView';
+  return browserLabel(ua);
+}
+
+/** "Chrome 159" in the browser, "Desktop app · WebView2 159" inside the Tauri app. */
+export function runtimeLabel(ua: string = navigator.userAgent, desktop: boolean = isDesktop()): string {
+  return desktop ? `Desktop app · ${webviewLabel(ua)}` : browserLabel(ua);
 }
