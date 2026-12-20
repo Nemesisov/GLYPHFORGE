@@ -5,12 +5,12 @@ cmatrix-style rain, glow and (later) colour-gradient animation, and exports text
 
 **100 % local.** No backend, no telemetry, no uploads: your images never leave your computer.
 
-> **Status: work in progress (milestone 5 of 8).** Working today: GPU pipeline, matrix rain,
+> **Status: work in progress (milestone 6 of 8).** Working today: GPU pipeline, matrix rain,
 > braille / half-block modes, gradient colours, Intensity, dithering, custom characters,
 > transparent background, undo/redo, autosave, zoom and pan, video controls, drag & drop and
 > paste, an export panel (text copy / .txt, PNG up to 8K with transparency, MP4 / WebM
-> video from files, stills and the webcam). Also gradient flow animation. Still to come: presets,
-> and subject-only mode — see [PLAN.md](PLAN.md).
+> video from files, stills and the webcam). Also gradient flow animation and presets (7 built-in looks, own presets,
+> JSON import / export). Still to come: subject-only mode — see [PLAN.md](PLAN.md).
 
 ## Runs on Windows
 

@@ -36,7 +36,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 | M3 | Look: Intensity, gradient colors, background, custom characters | ✅ |
 | M4 | Gradient flow animation | ✅ |
 | M5 | Real export panel: text, PNG, video | ✅ |
-| M6 | Presets incl. the 4 reference looks | ☐ |
+| M6 | Presets incl. the 4 reference looks | ✅ |
 | M7 | Subject only (background removal) | ☐ |
 | M8 | Release: README screenshots, v1.0 tag, GitHub release build | ☐ |
 
@@ -83,8 +83,10 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
       recording was tested with a live video element, not a real camera (see "Waiting for Daniel").*
 
 ### M6 — Presets
-- [ ] Built-in presets incl. the 4 reference looks (`reference/`)
-- [ ] Save own presets, import / export as JSON
+- [x] Built-in presets incl. the 4 reference looks (`reference/`): Neon dither (01), Glowing figure
+      (02, without subject-only until M7), White pixels (03, without the dropped glitch effect),
+      Ink on paper (04); plus Default, Matrix rain, Amber terminal
+- [x] Save own presets (stored locally, delete with undo), import / export as JSON
 
 ### M7 — Subject only
 - [ ] AI background removal (local model) for images, video and webcam; background stays empty

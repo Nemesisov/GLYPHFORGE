@@ -11,6 +11,7 @@ import { Slider } from '../components/Slider';
 import { Button, ColorField, Section, Select, TextField, Toggle } from '../components/controls';
 import { getEngine } from '../engine-ref';
 import { loadUrl, openFilePicker, startSynthetic, startWebcam } from '../source-actions';
+import { PresetsSection } from './PresetsSection';
 
 const D = defaultSettings();
 const S = strings;
@@ -573,6 +574,7 @@ export function LeftPanel() {
   return (
     <aside className="panel panel-left" aria-label={S.sections.source}>
       <SourceSection />
+      <PresetsSection />
       <CharactersSection />
       <AdjustSection />
       <ColorSection />
