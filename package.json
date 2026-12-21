@@ -1,6 +1,7 @@
 {
   "name": "glyphforge",
   "private": true,
+  "license": "MIT",
   "version": "1.0.0",
   "description": "GPU-accelerated image / video / webcam to ASCII art studio",
   "type": "module",

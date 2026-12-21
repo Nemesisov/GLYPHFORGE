@@ -124,3 +124,7 @@ docs/           decisions, benchmarks
 
 Specification: [PROMPT.md](PROMPT.md) · plan and checklist: [PLAN.md](PLAN.md) ·
 decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE). Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
