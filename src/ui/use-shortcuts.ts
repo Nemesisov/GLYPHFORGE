@@ -3,6 +3,7 @@ import { useSettingsStore } from '../state/settings-store';
 import { useAppStore } from '../state/app-store';
 import { loadFile, openFilePicker } from './source-actions';
 import { toggleVideo, ZOOM_STEP, zoomActions } from './view-actions';
+import { randomizeLook } from './look-actions';
 
 /** True while the user types in a text field (shortcuts must not steal those keys). */
 function isTyping(target: EventTarget | null): boolean {
@@ -19,7 +20,7 @@ function isTyping(target: EventTarget | null): boolean {
 
 /**
  * Global shortcuts: Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z (undo/redo), Ctrl+O (open), Ctrl+V (paste an
- * image or video file), F (fit), 1 (100 %), + / − (zoom), Space (play/pause video).
+ * image or video file), F (fit), 1 (100 %), + / − (zoom), Space (play/pause video), R (randomize).
  */
 export function useShortcuts(): void {
   useEffect(() => {
@@ -44,7 +45,8 @@ export function useShortcuts(): void {
       }
       if (ctrl || e.altKey || isTyping(e.target)) return;
       const hasSource = useAppStore.getState().source !== null;
-      if (key === 'f' && hasSource) zoomActions.fit();
+      if (key === 'r') randomizeLook();
+      else if (key === 'f' && hasSource) zoomActions.fit();
       else if (key === '1' && hasSource) zoomActions.natural();
       else if ((key === '+' || key === '=') && hasSource) zoomActions.step(ZOOM_STEP);
       else if ((key === '-' || key === '_') && hasSource) zoomActions.step(1 / ZOOM_STEP);

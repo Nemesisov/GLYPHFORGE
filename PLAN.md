@@ -132,3 +132,7 @@ Firefox 162; desktop app in WebView2 159. Test media: `reference/` images, `npm 
 - Try **Export → Video** once with the webcam (the camera permission prompt needs you; the recording
   path itself is tested).
 - Upload to GitHub (private): create an empty repo, then `git remote add origin …` + `git push -u origin main`.
+
+## Extra features
+- [x] **Randomize** (top bar button + R key, requested by Daniel 2026-12-21): random look across all
+      settings with a matching colour palette; one undo step; seedable core (`core/settings/random.ts`)

@@ -2,6 +2,7 @@ import { strings } from '../../i18n';
 import { useAppStore } from '../../state/app-store';
 import { useSettingsStore } from '../../state/settings-store';
 import { gpuLabel } from '../gpu-label';
+import { randomizeLook } from '../look-actions';
 import { openFilePicker } from '../source-actions';
 
 const T = strings.topbar;
@@ -40,6 +41,9 @@ export function TopBar() {
         </button>
         <button type="button" className="btn btn-ghost" title={T.resetHint} onClick={reset}>
           {T.reset}
+        </button>
+        <button type="button" className="btn btn-ghost" title={T.randomizeHint} onClick={randomizeLook}>
+          ⚄ {T.randomize}
         </button>
         <span className="topbar-sep" aria-hidden="true" />
         <button type="button" className="btn btn-ghost" title={T.exportHint} onClick={scrollToExport}>

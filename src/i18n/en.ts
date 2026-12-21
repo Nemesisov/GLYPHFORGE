@@ -106,6 +106,8 @@ export const en = {
     redoHint: 'Redo (Ctrl+Y or Ctrl+Shift+Z)',
     reset: 'Reset',
     resetHint: 'Reset all settings to the defaults (can be undone)',
+    randomize: 'Randomize',
+    randomizeHint: 'Random look: changes all settings at once (R; can be undone)',
     export: 'Export',
     exportHint: 'Jump to the export options',
   },
