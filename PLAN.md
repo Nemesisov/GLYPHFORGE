@@ -139,3 +139,9 @@ Firefox 162; desktop app in WebView2 159. Test media: `reference/` images, `npm 
 ## Extra features
 - [x] **Randomize** (top bar button + R key, requested by Daniel 2026-12-21): random look across all
       settings with a matching colour palette; one undo step; seedable core (`core/settings/random.ts`)
+- [ ] **Social frame shapes** (9:16, 4:5, 1:1, 16:9) for PNG, video and GIF export (2026-12-21).
+- [ ] **Coloured text export**: HTML, SVG, ANSI (`core/text-export/rich.ts`).
+- [ ] **GIF export** (`gifenc`, per-frame palettes, up to 1080 px, max 30 s).
+      The three items above are built, typechecked and unit-tested, but **not yet verified in the
+      running browser / desktop app** — tick them after that check. In Firefox (no WebCodecs) GIF
+      works for images; MP4/WebM and GIF from video files need WebCodecs.

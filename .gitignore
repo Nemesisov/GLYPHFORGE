@@ -15,6 +15,9 @@ target/
 models-cache/
 test-media/large/
 
+# finished desktop app copied here by build-app.bat
+GLYPHFORGE-App/
+
 # exports / benchmark results created while testing
 exports/
 bench-results/

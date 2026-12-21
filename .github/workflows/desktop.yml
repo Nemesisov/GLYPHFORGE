@@ -1,7 +1,8 @@
 # Builds the Windows desktop app (Tauri 2) on GitHub's machines — no local Rust toolchain needed.
 #  - Run it by hand: GitHub → Actions → "Desktop app" → "Run workflow". The installers appear as a
 #    downloadable artifact on the run's page.
-#  - Push a tag like v1.0.0: same build, plus a *draft* release with the installers attached
+#  - Push a tag like v1.0.0: same build, plus a *draft* release with GLYPHFORGE.exe (portable) and
+#    the installers attached
 #    (nothing is public until you publish the draft).
 name: Desktop app
 
@@ -34,12 +35,19 @@ jobs:
 
       - run: npm run tauri:build
 
+      # One flat folder: the portable app (GLYPHFORGE.exe) plus both installers.
+      - name: Collect files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item src-tauri/target/release/glyphforge.exe out/GLYPHFORGE.exe
+          Copy-Item src-tauri/target/release/bundle/nsis/*.exe out/
+          Copy-Item src-tauri/target/release/bundle/msi/*.msi out/
+
       - uses: actions/upload-artifact@v7
         with:
           name: glyphforge-windows
-          path: |
-            src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/msi/*.msi
+          path: out/*
           if-no-files-found: error
 
   release:

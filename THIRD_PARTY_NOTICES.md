@@ -30,3 +30,10 @@ GLYPHFORGE bundles the following third-party components.
   file is opened.
 - Copyright: Agamnentzar.
 - License: MIT.
+
+## gifenc
+
+- Used for: GIF export (colour quantisation and GIF encoding). Loaded only when a GIF is exported.
+- Copyright: Matt DesLauriers; the quantiser is modified from PnnQuant.js (Miller Cy Chan, Mark Tyler,
+  Dmitry Groshev).
+- License: MIT.

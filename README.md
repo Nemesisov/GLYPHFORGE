@@ -12,6 +12,15 @@ and video.
 | --- | --- | --- |
 | ![Glowing figure preset](docs/screenshots/glowing-figure.png) | ![Ink on paper preset](docs/screenshots/ink-on-paper.png) | ![Matrix rain preset](docs/screenshots/matrix-rain.png) |
 
+## Get the app (Windows)
+
+| You want | Do this |
+| --- | --- |
+| **Just use it** | Open the [Releases](../../releases) page, download `GLYPHFORGE_x.y.z_x64-setup.exe`, run it. |
+| **Portable, no install** | In the same release, download `GLYPHFORGE.exe` and double-click it. |
+| **Build it yourself** | Install Node.js 22+ and Rust (see [Build it yourself](#build-it-yourself)), then double-click **`build-app.bat`**. It opens the folder **`GLYPHFORGE-App`** with `GLYPHFORGE.exe` and the installers. |
+| **Try it in the browser** | Install Node.js 22+, then double-click **`start-browser.bat`** (use Chrome or Edge). |
+
 ## Features
 
 - **Inputs:** images (PNG, JPEG, WebP, AVIF, BMP, ICO, SVG, TIFF, PSD; animated GIF / WebP / APNG
@@ -24,8 +33,9 @@ and video.
 - **Subject only:** AI person detection (runs offline on your GPU) or a brightness, colour
   (green-screen) or transparency key; background empty or dimmed.
 - **Presets:** 7 built-in looks, own presets, JSON import / export.
-- **Export:** text (clipboard / .txt, Discord-friendly options), PNG up to 8K with transparency,
-  MP4 / WebM video (also from the webcam).
+- **Export:** text (clipboard / .txt, Discord-friendly options) and coloured text (HTML, SVG, ANSI),
+  PNG up to 8K with transparency, MP4 / WebM video (also from the webcam) and animated GIF. Image
+  and video export can use a social frame shape (9:16, 4:5, 1:1, 16:9).
 - **Fast:** WebGPU with a WebGL2 fallback — 4K sources at 240 FPS (the screen refresh cap) on an RTX 5070 Ti, no per-frame CPU
   readback.
 
@@ -36,7 +46,7 @@ and video.
 
 - **Desktop app (Tauri 2):** `.exe` / `.msi` installer; runs in WebView2 (Chromium) with the same
   WebGPU path as Edge.
-- **Browser:** Chrome / Edge (WebGPU), Firefox (WebGPU or WebGL2; no hardware video export).
+- **Browser:** Chrome / Edge (WebGPU), Firefox (WebGPU or WebGL2; no MP4 / WebM export, GIF works).
 
 GPU order: WebGPU → WebGL2 → CPU (last resort). Benchmark numbers: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
@@ -56,9 +66,12 @@ COOP/COEP headers from `vite.config.ts` for precise timers).
 
 ### Download
 
-GitHub builds the installers for you: **Actions → "Desktop app" → Run workflow**, then
-download `glyphforge-windows` from the finished run (about 10 minutes). Pushing a tag such as
-`v1.0.0` also creates a *draft* release with the installers attached.
+Normally: [Releases](../../releases) → download `GLYPHFORGE_x.y.z_x64-setup.exe` (installer) or
+`GLYPHFORGE.exe` (portable, no install).
+
+GitHub builds these for you: **Actions → "Desktop app" → Run workflow**, then download
+`glyphforge-windows` from the finished run (about 10 minutes). Pushing a tag such as `v1.0.0` also
+creates a *draft* release with `GLYPHFORGE.exe` and the installers attached.
 
 ### Build it yourself
 
@@ -73,6 +86,9 @@ Then:
 npm run tauri:dev     # app window with hot reload (first start compiles Rust, takes a few minutes)
 npm run tauri:build   # installers → src-tauri/target/release/bundle/
 ```
+
+Easier: double-click `build-app.bat`. It runs the build and copies `GLYPHFORGE.exe` and the
+installers into the folder `GLYPHFORGE-App` next to it, then opens that folder.
 
 The desktop app uses the same UI and GPU code as the browser version. Differences live in
 `src/platform/` (for example native "Save as" dialogs instead of browser downloads).
