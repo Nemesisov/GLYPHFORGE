@@ -19,10 +19,10 @@ Engine (src/engine): frame loop, layout, source handling
   │    prepare → rain update → cells → glyph raster → bloom → composite
   └─ Export (src/export): text, image, video (WebCodecs + mediabunny)
 Platform (src/platform): browser download vs. desktop "Save as" (Tauri)
-Desktop shell (src-tauri): Tauri 2 window around the same UI — Windows only
+Desktop shell (src-tauri): Tauri 2 window around the same UI — Windows (WebView2) and Linux (WebKitGTK)
 ```
 
-Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows only.
+Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows + Linux (1.1.0).
 
 ---
 
@@ -38,7 +38,8 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 | M5 | Real export panel: text, PNG, video | ✅ |
 | M6 | Presets incl. the 4 reference looks | ✅ |
 | M7 | Subject only (background removal) | ✅ |
-| M8 | Release: README screenshots, v1.0 tag, GitHub release build | ◐ ready, tag waits for Daniel |
+| M8 | Release: README screenshots, v1.0 tag, GitHub release build | ✅ v1.0.0 tagged 2026-12-21 |
+| M9 | Linux desktop build (AppImage + .deb) and 1.1.0 | ◐ built by CI, not yet tested on real Linux |
 
 ### Done (M0 + M1)
 - [x] Vite + React + TypeScript strict, Vitest, ESLint, Prettier
@@ -115,7 +116,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 
 ## 3. Dropped (not needed for a useful Windows app)
 
-Linux support · macOS · CPU/Canvas2D fallback · iGPU benchmark · light theme · reorderable effect
+macOS · CPU/Canvas2D fallback · iGPU benchmark · light theme · reorderable effect
 stack and CRT/glitch effects · share-via-URL · onboarding tour · shortcuts overlay · tablet layout ·
 layers · paint mode · FIGlet banners · batch processing · snapshot gallery · region settings ·
 compare views · HTML / BBCode / ANSI / SVG / GIF / PNG-ZIP / JSON-frames exports · terminal players ·
@@ -145,3 +146,13 @@ Firefox 162; desktop app in WebView2 159. Test media: `reference/` images, `npm 
       The three items above are built, typechecked and unit-tested, but **not yet verified in the
       running browser / desktop app** — tick them after that check. In Firefox (no WebCodecs) GIF
       works for images; MP4/WebM and GIF from video files need WebCodecs.
+
+## M9 — Linux (1.1.0, requested by Daniel 2026-12-21 so a friend on Linux can try the app)
+- [x] Linux bundles (`deb`, `appimage`) in `tauri.conf.json`, Ubuntu 22.04 job in `desktop.yml`,
+      NVIDIA/WebKitGTK workaround restored in `main.rs`, WebKitGTK label in the performance panel
+- [x] `build-app.sh`, `start-browser.sh`, `docs/LINUX.md`; README "Get the app" table
+- [x] Version 1.1.0 (package.json, Cargo.toml)
+- [ ] Linux CI build succeeds and the AppImage starts on a real Linux machine — **waiting for the first
+      workflow run / the friend's report**. Expected on WebKitGTK: WebGL2 backend, no hardware video;
+      MP4/WebM export and video-file GIF only if WebKitGTK offers WebCodecs; AI subject detection and
+      webcam unverified.

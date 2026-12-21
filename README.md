@@ -12,14 +12,15 @@ and video.
 | --- | --- | --- |
 | ![Glowing figure preset](docs/screenshots/glowing-figure.png) | ![Ink on paper preset](docs/screenshots/ink-on-paper.png) | ![Matrix rain preset](docs/screenshots/matrix-rain.png) |
 
-## Get the app (Windows)
+## Get the app
 
 | You want | Do this |
 | --- | --- |
-| **Just use it** | Open the [Releases](../../releases) page, download `GLYPHFORGE_x.y.z_x64-setup.exe`, run it. |
-| **Portable, no install** | In the same release, download `GLYPHFORGE.exe` and double-click it. |
-| **Build it yourself** | Install Node.js 22+ and Rust (see [Build it yourself](#build-it-yourself)), then double-click **`build-app.bat`**. It opens the folder **`GLYPHFORGE-App`** with `GLYPHFORGE.exe` and the installers. |
-| **Try it in the browser** | Install Node.js 22+, then double-click **`start-browser.bat`** (use Chrome or Edge). |
+| **Windows: just use it** | Open the [Releases](../../releases) page, download `GLYPHFORGE_x.y.z_x64-setup.exe`, run it. |
+| **Windows: portable** | In the same release, download `GLYPHFORGE.exe` and double-click it. |
+| **Linux** | In the same release, download the `.AppImage` (`chmod +x`, then run it) or the `.deb` (`sudo apt install ./file.deb`). See [docs/LINUX.md](docs/LINUX.md). |
+| **Build it yourself** | Install Node.js 22+ and Rust (see [Build it yourself](#build-it-yourself)), then double-click **`build-app.bat`** (Windows) or run **`./build-app.sh`** (Linux). Both collect the finished app in the folder **`GLYPHFORGE-App`**. |
+| **Try it in the browser** | Install Node.js 22+, then double-click **`start-browser.bat`** (Windows) or run **`./start-browser.sh`** (Linux). Use Chrome or Edge for WebGPU. |
 
 ## Features
 
@@ -42,10 +43,13 @@ and video.
 > **Status: release candidate** — all planned features work; see [PLAN.md](PLAN.md).
 > Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Runs on Windows
+## Runs on Windows and Linux
 
-- **Desktop app (Tauri 2):** `.exe` / `.msi` installer; runs in WebView2 (Chromium) with the same
-  WebGPU path as Edge.
+- **Desktop app (Tauri 2), Windows:** `.exe` / `.msi` installer; runs in WebView2 (Chromium) with
+  the same WebGPU path as Edge.
+- **Desktop app (Tauri 2), Linux:** `.AppImage` / `.deb`; runs in WebKitGTK, normally with the
+  WebGL2 backend and without MP4 / WebM export. For the full feature set on Linux use the browser
+  version. Details: [docs/LINUX.md](docs/LINUX.md).
 - **Browser:** Chrome / Edge (WebGPU), Firefox (WebGPU or WebGL2; no MP4 / WebM export, GIF works).
 
 GPU order: WebGPU → WebGL2 → CPU (last resort). Benchmark numbers: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
@@ -70,12 +74,15 @@ Normally: [Releases](../../releases) → download `GLYPHFORGE_x.y.z_x64-setup.ex
 `GLYPHFORGE.exe` (portable, no install).
 
 GitHub builds these for you: **Actions → "Desktop app" → Run workflow**, then download
-`glyphforge-windows` from the finished run (about 10 minutes). Pushing a tag such as `v1.0.0` also
-creates a *draft* release with `GLYPHFORGE.exe` and the installers attached.
+`glyphforge-Windows` or `glyphforge-Linux` from the finished run (about 10 minutes). Pushing a tag
+such as `v1.1.0` also creates a *draft* release with `GLYPHFORGE.exe`, the Windows installers and
+the Linux `.AppImage` / `.deb` attached.
 
 ### Build it yourself
 
-One-time setup: [Rust](https://rustup.rs) (`winget install Rustlang.Rustup`) and the Visual
+**Linux:** see [docs/LINUX.md](docs/LINUX.md) (packages, then `./build-app.sh`).
+
+**Windows** — one-time setup: [Rust](https://rustup.rs) (`winget install Rustlang.Rustup`) and the Visual
 Studio Build Tools with the "Desktop development with C++" workload
 (`winget install Microsoft.VisualStudio.2022.BuildTools`, then select that workload in the
 installer). WebView2 is already part of Windows 11.
@@ -87,7 +94,7 @@ npm run tauri:dev     # app window with hot reload (first start compiles Rust, t
 npm run tauri:build   # installers → src-tauri/target/release/bundle/
 ```
 
-Easier: double-click `build-app.bat`. It runs the build and copies `GLYPHFORGE.exe` and the
+Easier: double-click `build-app.bat` (Windows) or run `./build-app.sh` (Linux). It runs the build and copies `GLYPHFORGE.exe` and the
 installers into the folder `GLYPHFORGE-App` next to it, then opens that folder.
 
 The desktop app uses the same UI and GPU code as the browser version. Differences live in
