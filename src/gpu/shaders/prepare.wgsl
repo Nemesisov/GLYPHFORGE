@@ -7,6 +7,8 @@
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(2) var srcSampler: sampler;
 @group(0) @binding(3) var outTex: texture_storage_2d<rgba16float, write>;
+// AI person confidence (red channel), same framing as the source; 1×1 white when unused.
+@group(0) @binding(4) var maskTex: texture_2d<f32>;
 
 fn adjustColor(c: vec3f) -> vec3f {
   var x = c * exp2(P.adjustB.x);                         // exposure (EV)
@@ -33,9 +35,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   var mask = 0.0;
   for (var j = 0u; j < taps.y; j++) {
     for (var i = 0u; i < taps.x; i++) {
-      let smp = sampleSource(base + vec2f(f32(i), f32(j)) * stepUv);
+      let uv = base + vec2f(f32(i), f32(j)) * stepUv;
+      let smp = sampleSource(uv);
       acc += smp.rgb;
-      mask += subjectMask(smp);
+      mask += subjectMask(smp, textureSampleLevel(maskTex, srcSampler, uv, 0.0).r);
     }
   }
   let n = f32(taps.x * taps.y);

@@ -229,6 +229,7 @@ export const en = {
     modeHint: 'Draws characters only for the subject; the background stays empty or dimmed.',
     modes: {
       off: 'Off (whole image)',
+      ai: 'AI: detect people',
       luma: 'Brightness (keep bright parts)',
       color: 'Color key (remove one color)',
       alpha: 'Transparency (PNG alpha)',
@@ -249,7 +250,13 @@ export const en = {
     backgrounds: { empty: 'Empty (spaces)', dimmed: 'Dimmed' },
     dim: 'Background brightness',
     dimHint: 'Brightness of the dimmed background characters.',
-    aiNote: 'AI subject detection (people, objects) needs a model download and is not included yet.',
+    confidence: 'Confidence',
+    confidenceHint: 'How sure the AI must be that a pixel belongs to a person. Lower keeps more.',
+    aiLoading: 'Loading the AI model…',
+    aiReady: 'AI model ready — runs on your GPU, fully offline.',
+    aiError: (detail: string) => `The AI model could not start: ${detail}`,
+    aiRetry: 'Try again',
+    aiNote: 'Detects people (not objects or animals). For other subjects use a key mode.',
   },
   flow: {
     enabled: 'Gradient flow',

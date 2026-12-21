@@ -83,12 +83,14 @@ float gradientPos(float l, uvec2 cell) {
 
 // Subject mask of one source sample (original colors, before adjustments): 1 = subject,
 // 0 = background; always 1 when off. Averaged into the analysis alpha by the prepare pass.
-float subjectMask(vec4 c) {
+// `ai` is the AI person confidence at this sample (mode 4), sampled by the prepare pass.
+float subjectMask(vec4 c, float ai) {
   uint mode = uint(P.subject.x);
   if (mode == 0u) return 1.0;
   float v = c.a;
   if (mode == 1u) v = luma(c.rgb);
   else if (mode == 2u) v = distance(c.rgb, P.keyColor.rgb) * 0.57735027;
+  else if (mode == 4u) v = ai;
   float s = P.subject.z;
   float m = smoothstep(P.subject.y - s, P.subject.y + s, v);
   return P.subject.w > 0.5 ? 1.0 - m : m;

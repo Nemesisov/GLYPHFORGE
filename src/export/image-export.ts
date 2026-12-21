@@ -6,6 +6,7 @@ import type { RenderSettings } from '../core/settings/types';
 import { cellAspectOf, frameLayout } from '../engine/frame-layout';
 import { computeGrid } from '../core/layout/grid';
 import type { GpuBackend, SourceFrame } from '../gpu/types';
+import { aiMaskFor } from '../subject/ai-mask';
 
 /** Largest PNG side (GPU texture limit on most hardware). */
 export const MAX_IMAGE_SIDE = 8192;
@@ -45,7 +46,13 @@ export async function exportPng(o: ImageExportOptions): Promise<Blob> {
   const renderer = o.backend.createRenderer(canvas);
   try {
     const { grid, layout } = frameLayout(o.settings, o.frame.width, o.frame.height, o.width, o.height);
-    const input = { source: o.frame, settings: o.settings, grid, layout };
+    const input = {
+      source: o.frame,
+      mask: aiMaskFor(o.frame, o.settings),
+      settings: o.settings,
+      grid,
+      layout,
+    };
     if (o.settings.rain.enabled) {
       const steps = RAIN_WARMUP_SEC * WARMUP_FPS;
       for (let i = steps; i > 0; i--) {

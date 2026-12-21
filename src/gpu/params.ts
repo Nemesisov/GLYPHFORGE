@@ -16,7 +16,7 @@ export const PARAMS_BYTES = PARAM_VEC4S * 16;
 
 export const GLYPH_MODE_ID = { ramp: 0, braille: 1, halfBlocks: 2 } as const;
 export const COLOR_MODE_ID = { mono: 0, original: 1, gradient: 2 } as const;
-export const SUBJECT_MODE_ID = { off: 0, luma: 1, color: 2, alpha: 3 } as const;
+export const SUBJECT_MODE_ID = { off: 0, luma: 1, color: 2, alpha: 3, ai: 4 } as const;
 export const SUBJECT_BG_ID = { empty: 0, dimmed: 1 } as const;
 export const RAIN_DIRECTION_ID = { down: 0, up: 1, left: 2, right: 3 } as const;
 
@@ -137,7 +137,7 @@ export class ParamsBlock {
     this.setF(
       24,
       SUBJECT_MODE_ID[sj.mode],
-      sj.mode === 'color' ? sj.tolerance : sj.threshold,
+      sj.mode === 'color' ? sj.tolerance : sj.mode === 'ai' ? sj.confidence : sj.threshold,
       Math.max(0.001, sj.softness),
       sj.invert ? 1 : 0,
     );

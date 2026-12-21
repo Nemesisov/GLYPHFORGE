@@ -62,6 +62,7 @@ export function defaultSettings(): RenderSettings {
     subject: {
       mode: 'off',
       threshold: 0.12,
+      confidence: 0.5,
       keyColor: '#00b140',
       tolerance: 0.25,
       softness: 0.05,

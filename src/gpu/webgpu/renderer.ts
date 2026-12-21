@@ -12,7 +12,7 @@ import type { RenderSettings } from '../../core/settings/types';
 import { CELL_U32, type CellSnapshot } from '../../core/text-export/plain';
 import { buildGlyphAtlas, atlasKey, type GlyphAtlas } from '../../render/glyph-atlas';
 import { bloomLevels, ParamsBlock, PARAMS_BYTES } from '../params';
-import type { FrameInput, GpuInfo, Renderer, SourceFrame, StageTiming } from '../types';
+import type { FrameInput, GpuInfo, MaskImage, Renderer, SourceFrame, StageTiming } from '../types';
 import { SCENE_FORMAT, SOURCE_FORMAT, type WebGpuBackend } from './backend';
 import { GpuTimer } from './timer';
 
@@ -38,6 +38,10 @@ export class WebGpuRenderer implements Renderer {
   private sourceKey = '';
   private uploadedImageId = -1;
   private externalImport = true;
+  /** AI subject mask (1×1 white until a mask arrives). */
+  private maskTexture: GPUTexture | null = null;
+  private maskKey = '';
+  private uploadedMaskId = -1;
   /** Consecutive importExternalTexture failures (a seeking video briefly has no frame). */
   private importFailures = 0;
 
@@ -157,7 +161,8 @@ export class WebGpuRenderer implements Renderer {
       this.clearReveal = false;
     }
 
-    // 1 — source
+    // 1 — source (+ AI subject mask)
+    this.updateMask(input.mask ?? null);
     const prepareBindGroup = this.sourceBindGroup(source, encoder);
     if (!prepareBindGroup) return;
 
@@ -316,7 +321,14 @@ export class WebGpuRenderer implements Renderer {
     if (this.destroyed) return;
     this.destroyed = true;
     this.timer?.destroy();
-    for (const t of [this.atlasTexture, this.sourceTexture, this.analysis, this.scene, ...this.bloomMips])
+    for (const t of [
+      this.atlasTexture,
+      this.sourceTexture,
+      this.maskTexture,
+      this.analysis,
+      this.scene,
+      ...this.bloomMips,
+    ])
       t?.destroy();
     for (const b of [
       this.cellBuffer,
@@ -460,6 +472,51 @@ export class WebGpuRenderer implements Renderer {
     return this.sourceTexture;
   }
 
+  /** Upload a new AI mask (GPU → GPU copy from an ImageBitmap; no CPU readback). */
+  private updateMask(mask: MaskImage | null): void {
+    const w = mask?.width ?? 1;
+    const h = mask?.height ?? 1;
+    const key = mask ? `${w}x${h}` : 'none';
+    if (!this.maskTexture || this.maskKey !== key) {
+      this.maskTexture?.destroy();
+      this.maskTexture = this.device.createTexture({
+        label: 'subject-mask',
+        size: [w, h],
+        format: 'rgba8unorm',
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
+      });
+      this.maskKey = key;
+      this.maskViewCache = null;
+      this.uploadedMaskId = -1;
+      this.invalidate();
+      if (!mask) {
+        this.device.queue.writeTexture(
+          { texture: this.maskTexture },
+          new Uint8Array([255, 255, 255, 255]),
+          {},
+          [1, 1],
+        );
+      }
+    }
+    if (mask && this.uploadedMaskId !== mask.id) {
+      try {
+        this.device.queue.copyExternalImageToTexture({ source: mask.image }, { texture: this.maskTexture }, [
+          w,
+          h,
+        ]);
+        this.uploadedMaskId = mask.id;
+      } catch {
+        // A closed bitmap (source changed mid-frame) — keep the previous mask.
+      }
+    }
+  }
+
+  private maskViewCache: GPUTextureView | null = null;
+  private maskView(): GPUTextureView {
+    this.maskViewCache ??= this.maskTexture!.createView();
+    return this.maskViewCache;
+  }
+
   private dummyStreamBuffer: GPUBuffer | null = null;
   private dummyStreams(): GPUBuffer {
     this.dummyStreamBuffer ??= this.device.createBuffer({
@@ -485,6 +542,7 @@ export class WebGpuRenderer implements Renderer {
         tex.createView(),
         this.backend.linearSampler,
         this.analysis!.createView(),
+        this.maskView(),
       ]),
     });
 
@@ -532,6 +590,7 @@ export class WebGpuRenderer implements Renderer {
                 { binding: 1, resource: external },
                 { binding: 2, resource: this.backend.linearSampler },
                 { binding: 3, resource: this.analysisView() },
+                { binding: 4, resource: this.maskView() },
               ],
             });
             this.importFailures = 0;

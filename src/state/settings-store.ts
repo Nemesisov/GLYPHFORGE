@@ -23,16 +23,27 @@ function loadSaved(): RenderSettings {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
-function scheduleSave(settings: RenderSettings): void {
+let pending: RenderSettings | null = null;
+
+function saveNow(): void {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(settings));
-    } catch {
-      // Storage full or disabled (private mode): the app keeps working without autosave.
-    }
-  }, SAVE_DELAY_MS);
+  if (!pending) return;
+  try {
+    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(pending));
+  } catch {
+    // Storage full or disabled (private mode): the app keeps working without autosave.
+  }
+  pending = null;
 }
+
+function scheduleSave(settings: RenderSettings): void {
+  pending = settings;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, SAVE_DELAY_MS);
+}
+
+// Closing the window right after a change must not lose it.
+globalThis.addEventListener?.('pagehide', saveNow);
 
 const history = new History<RenderSettings>();
 

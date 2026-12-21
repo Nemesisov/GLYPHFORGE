@@ -4,6 +4,7 @@
  */
 import { useAppStore } from './state/app-store';
 import { useSettingsStore } from './state/settings-store';
+import { aiMasker } from './subject/ai-mask';
 import { getEngine } from './ui/engine-ref';
 
 export function installDevHooks(): void {
@@ -12,6 +13,7 @@ export function installDevHooks(): void {
       settings: useSettingsStore,
       app: useAppStore,
       engine: getEngine,
+      aiMasker,
     },
   });
 }

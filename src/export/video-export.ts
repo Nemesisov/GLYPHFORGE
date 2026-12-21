@@ -19,6 +19,7 @@ import type { RenderSettings } from '../core/settings/types';
 import { frameLayout } from '../engine/frame-layout';
 import { hasWebCodecs } from './capabilities';
 import type { GpuBackend, SourceFrame } from '../gpu/types';
+import { aiMaskFor } from '../subject/ai-mask';
 
 export type ExportCodec = 'avc' | 'vp9' | 'av1';
 
@@ -221,7 +222,15 @@ export async function exportVideo(o: VideoExportOptions): Promise<VideoExportRes
     if (o.signal?.aborted) throw new ExportAborted();
     if (failure) throw failure instanceof Error ? failure : new Error(String(failure));
     const { grid, layout } = frameLayout(o.settings, source.width, source.height, o.width, o.height);
-    renderer.render({ source, settings: o.settings, grid, layout, time: timeSec, dt: 1 / o.fps });
+    renderer.render({
+      source,
+      mask: aiMaskFor(source, o.settings),
+      settings: o.settings,
+      grid,
+      layout,
+      time: timeSec,
+      dt: 1 / o.fps,
+    });
     const vf = canvasToFrame(canvas, Math.round(timeSec * 1e6), frameDurUs);
     encoder.encode(vf, { keyFrame: frames % keyEvery === 0 });
     vf.close();

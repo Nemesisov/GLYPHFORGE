@@ -39,8 +39,19 @@ export type SourceFrame =
   /** GPU-generated animated test pattern of the given size. */
   | { kind: 'synthetic'; width: number; height: number };
 
+/** AI subject mask for the current source frame (red = person confidence), GPU-backed. */
+export interface MaskImage {
+  image: ImageBitmap;
+  width: number;
+  height: number;
+  /** Changes whenever the pixels change (triggers a re-upload). */
+  id: number;
+}
+
 export interface FrameInput {
   source: SourceFrame;
+  /** AI subject mask (subject mode "ai"); null/absent = everything counts as subject. */
+  mask?: MaskImage | null;
   settings: RenderSettings;
   grid: Grid;
   layout: ArtLayout;

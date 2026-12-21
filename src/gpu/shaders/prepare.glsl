@@ -1,6 +1,8 @@
 // Stage 1 — prepare (WebGL2 twin of prepare.wgsl): area-average the source into the analysis
 // grid and apply exposure / brightness / contrast / saturation / gamma.
 uniform sampler2D srcTex;
+// AI person confidence (red channel), same framing as the source; 1×1 white when unused.
+uniform sampler2D maskTex;
 out vec4 outColor;
 
 vec3 adjustColor(vec3 c) {
@@ -24,9 +26,10 @@ void main() {
   float mask = 0.0;
   for (uint j = 0u; j < taps.y; j++) {
     for (uint i = 0u; i < taps.x; i++) {
-      vec4 smp = texture(srcTex, base + vec2(float(i), float(j)) * stepUv);
+      vec2 uv = base + vec2(float(i), float(j)) * stepUv;
+      vec4 smp = textureLod(srcTex, uv, 0.0);
       acc += smp.rgb;
-      mask += subjectMask(smp);
+      mask += subjectMask(smp, textureLod(maskTex, uv, 0.0).r);
     }
   }
   float n = float(taps.x * taps.y);

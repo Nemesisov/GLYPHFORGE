@@ -20,16 +20,16 @@ and video.
   3-colour gradient colours, Intensity master slider, dithering, glow, transparent background.
 - **Animation:** cmatrix-style rain that settles into the image, gradient flow (direction, wave,
   speed, seamless loops).
-- **Subject only:** brightness, colour (green-screen) or transparency key; background empty or
-  dimmed. AI subject detection is planned.
+- **Subject only:** AI person detection (runs offline on your GPU) or a brightness, colour
+  (green-screen) or transparency key; background empty or dimmed.
 - **Presets:** 7 built-in looks, own presets, JSON import / export.
 - **Export:** text (clipboard / .txt, Discord-friendly options), PNG up to 8K with transparency,
   MP4 / WebM video (also from the webcam).
 - **Fast:** WebGPU with a WebGL2 fallback — 4K sources at 240 FPS (the screen refresh cap) on an RTX 5070 Ti, no per-frame CPU
   readback.
 
-> **Status: release candidate.** All planned features work except AI subject detection, which
-> needs a model download (see [PLAN.md](PLAN.md)).
+> **Status: release candidate** — all planned features work; see [PLAN.md](PLAN.md).
+> Third-party components: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Runs on Windows
 

@@ -17,7 +17,7 @@ import type { RenderSettings } from '../../core/settings/types';
 import { CELL_U32, type CellSnapshot } from '../../core/text-export/plain';
 import { atlasKey, buildGlyphAtlas, type GlyphAtlas } from '../../render/glyph-atlas';
 import { bloomLevels, ParamsBlock } from '../params';
-import type { FrameInput, GpuInfo, Renderer, SourceFrame, StageTiming } from '../types';
+import type { FrameInput, GpuInfo, MaskImage, Renderer, SourceFrame, StageTiming } from '../types';
 import { GL_CONTEXT_ATTRIBUTES } from './backend';
 import {
   createFramebuffer,
@@ -64,6 +64,10 @@ export class WebGl2Renderer implements Renderer {
   private srcFbo: WebGLFramebuffer | null = null;
   private srcKey = '';
   private uploadedImageId = -1;
+  /** AI subject mask (1×1 white until a mask arrives). */
+  private maskTex: WebGLTexture | null = null;
+  private maskKey = '';
+  private uploadedMaskId = -1;
 
   private grid: Grid | null = null;
   private gridKey = '';
@@ -197,13 +201,15 @@ export class WebGl2Renderer implements Renderer {
       this.clearReveal = false;
     }
 
-    // 1 — source
+    // 1 — source (+ AI subject mask)
     if (!this.updateSource(source)) return;
+    this.updateMask(input.mask ?? null);
 
     // 2 — prepare
     this.timer?.begin('prepare');
     this.draw(P.prepare, this.analysisFbo, grid.cols * grid.subX, grid.rows * grid.subY, [
       ['srcTex', this.srcTex!],
+      ['maskTex', this.maskTex!],
     ]);
     this.timer?.end();
 
@@ -353,6 +359,37 @@ export class WebGl2Renderer implements Renderer {
         return this.upload(source.video, w, h);
       case 'videoFrame':
         return this.upload(source.frame, w, h);
+    }
+  }
+
+  /** Upload a new AI mask (ImageBitmap → texture, a GPU copy in Chromium). */
+  private updateMask(mask: MaskImage | null): void {
+    const gl = this.gl;
+    const w = mask?.width ?? 1;
+    const h = mask?.height ?? 1;
+    const key = mask ? `${w}x${h}` : 'none';
+    if (!this.maskTex || this.maskKey !== key) {
+      if (this.maskTex) gl.deleteTexture(this.maskTex);
+      this.maskTex = createTexture(
+        gl,
+        w,
+        h,
+        this.fmt.rgba8,
+        mask ? null : new Uint8Array([255, 255, 255, 255]),
+      );
+      this.maskKey = key;
+      this.uploadedMaskId = -1;
+    }
+    if (mask && this.uploadedMaskId !== mask.id) {
+      gl.bindTexture(gl.TEXTURE_2D, this.maskTex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      try {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, mask.image);
+        this.uploadedMaskId = mask.id;
+      } catch {
+        // A closed bitmap (source changed mid-frame) — keep the previous mask.
+      }
     }
   }
 

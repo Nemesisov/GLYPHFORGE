@@ -115,8 +115,8 @@ export interface FlowSettings {
   amount: number;
 }
 
-/** How the subject is separated from the background (non-AI keys; AI segmentation later). */
-export type SubjectMode = 'off' | 'luma' | 'color' | 'alpha';
+/** How the subject is separated from the background: AI person detection or a key. */
+export type SubjectMode = 'off' | 'ai' | 'luma' | 'color' | 'alpha';
 /** What happens to background cells: left empty (spaces) or drawn dimmed. */
 export type SubjectBackground = 'empty' | 'dimmed';
 
@@ -124,6 +124,8 @@ export interface SubjectSettings {
   mode: SubjectMode;
   /** 0..1 — brightness (luma key) or opacity (alpha key) above which a pixel is subject. */
   threshold: number;
+  /** 0..1 — AI mode: how sure the model must be that a pixel belongs to a person. */
+  confidence: number;
   /** Color key: the background color to remove. */
   keyColor: string;
   /** 0..1 — how different from the key color a pixel must be to count as subject. */

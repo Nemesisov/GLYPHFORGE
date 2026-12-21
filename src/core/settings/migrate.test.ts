@@ -55,4 +55,11 @@ describe('migrateSettings', () => {
     expect(s.color.transparent).toBe(false);
     expect(s.characters.mode).toBe('braille');
   });
+  it('accepts the AI subject mode and rejects unknown ones', () => {
+    expect(migrateSettings({ subject: { mode: 'ai', confidence: 0.7 } }).subject).toMatchObject({
+      mode: 'ai',
+      confidence: 0.7,
+    });
+    expect(migrateSettings({ subject: { mode: 'magic' } }).subject.mode).toBe('off');
+  });
 });

@@ -9,6 +9,7 @@ import { createBackend, type BackendChoice } from '../gpu/detect';
 import type { GpuBackend, GpuInfo, GpuPreference, Renderer, StageTiming } from '../gpu/types';
 import type { SourceHandle } from '../media/sources';
 import { ensureFontLoaded } from '../render/font-metrics';
+import { aiMaskFor, aiMasker } from '../subject/ai-mask';
 import { previewLayout } from './frame-layout';
 
 export interface EngineStats {
@@ -112,6 +113,7 @@ export class Engine {
 
   setSource(source: SourceHandle | null): void {
     if (this.source && this.source !== source) this.source.dispose();
+    aiMasker.reset();
     this.source = source;
     this.renderer?.resetAnimation();
   }
@@ -212,6 +214,7 @@ export class Engine {
       const t0 = performance.now();
       renderer.render({
         source: frame,
+        mask: aiMaskFor(frame, settings),
         settings,
         grid,
         layout,

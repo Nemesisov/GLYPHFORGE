@@ -37,7 +37,7 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 | M4 | Gradient flow animation | ✅ |
 | M5 | Real export panel: text, PNG, video | ✅ |
 | M6 | Presets incl. the 4 reference looks | ✅ |
-| M7 | Subject only (background removal) | ◐ keys done, AI waits for Daniel |
+| M7 | Subject only (background removal) | ✅ |
 | M8 | Release: README screenshots, v1.0 tag, GitHub release build | ◐ ready, tag waits for Daniel |
 
 ### Done (M0 + M1)
@@ -95,8 +95,10 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 - [x] Non-AI keys: brightness key, color key (green screen; color picker with eyedropper),
       transparent-PNG alpha — images, video and webcam
 - [x] "Glowing figure" preset (ref 02) draws only the subject
-- [ ] AI background removal (local model) for images, video and webcam — **blocked: needs a model
-      download, see "Waiting for Daniel"**
+- [x] AI person detection (MediaPipe Selfie Segmenter, bundled, offline, GPU delegate) for images,
+      video files and webcam; confidence slider; mask once per presented video frame
+      (`requestVideoFrameCallback`), GPU bitmap → texture (no CPU readback); also in PNG and video
+      export; verified in browser (WebGPU + WebGL2) and desktop app
 
 ### M8 — Release
 - [x] README with screenshots (`docs/screenshots/`, taken from the running app) and a feature list
@@ -126,14 +128,7 @@ Firefox 162; desktop app in WebView2 159. Test media: `reference/` images, `npm 
 
 ## 5. Waiting for Daniel
 - **Release:** upload the repo, then `git tag v1.0.0 && git push origin main v1.0.0` → GitHub
-  Actions builds the installers into a *draft* release; check and publish it. (Or first decide on
-  AI subject detection below and release after that.)
-- **AI subject detection (M7):** needs model weights from the internet, which I did not download
-  without your OK. Recommended: MediaPipe *Selfie / Image Segmenter* (Apache-2.0, ~0.5–3 MB `.tflite`,
-  runs on the GPU in the browser) via `@mediapipe/tasks-vision`; the model file would be shipped
-  inside the app (no download at runtime, stays 100 % local). Alternative for any object (not only
-  people): RMBG / MODNet via `onnxruntime-web` (larger, ~7–45 MB, check the model license). Tell me
-  which one (or "MediaPipe") and that I may download it; the mask plugs into the existing pipeline.
+  Actions builds the installers into a *draft* release; check and publish it.
 - Try **Export → Video** once with the webcam (the camera permission prompt needs you; the recording
   path itself is tested).
 - Upload to GitHub (private): create an empty repo, then `git remote add origin …` + `git push -u origin main`.

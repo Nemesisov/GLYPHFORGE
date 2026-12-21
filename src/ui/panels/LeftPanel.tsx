@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { CharsetId } from '../../core/charsets/presets';
 import { defaultSettings } from '../../core/settings/defaults';
 import { flowLoopSeconds } from '../../core/look/flow';
@@ -13,6 +13,7 @@ import type {
 } from '../../core/settings/types';
 import { MAX_COLUMNS, MIN_COLUMNS } from '../../core/layout/grid';
 import { strings } from '../../i18n';
+import { aiMasker } from '../../subject/ai-mask';
 import { useAppStore } from '../../state/app-store';
 import { useSettingsStore } from '../../state/settings-store';
 import { Slider } from '../components/Slider';
@@ -364,15 +365,51 @@ function SubjectSection() {
   const d = D.subject;
   const T = S.subject;
   const on = sj.mode !== 'off';
+  const ai = useSyncExternalStore(
+    (fn) => aiMasker.subscribe(fn),
+    () => aiMasker.state,
+  );
+  // Also covers AI mode restored from autosave or a preset.
+  useEffect(() => {
+    if (sj.mode === 'ai' && aiMasker.state === 'idle') void aiMasker.load();
+  }, [sj.mode]);
   return (
     <Section title={S.sections.subject} defaultOpen={false}>
       <Select<SubjectMode>
         label={T.mode}
         tooltip={T.modeHint}
         value={sj.mode}
-        options={(['off', 'luma', 'color', 'alpha'] as const).map((v) => ({ value: v, label: T.modes[v] }))}
-        onChange={(mode) => patch('subject', { mode })}
+        options={(['off', 'ai', 'luma', 'color', 'alpha'] as const).map((v) => ({
+          value: v,
+          label: T.modes[v],
+        }))}
+        onChange={(mode) => {
+          if (mode === 'ai') void aiMasker.load();
+          patch('subject', { mode });
+        }}
       />
+      {sj.mode === 'ai' && (
+        <>
+          <p className={`hint${ai === 'error' ? ' is-error' : ''}`} role="status">
+            {ai === 'error' ? T.aiError(aiMasker.error) : ai === 'ready' ? T.aiReady : T.aiLoading}{' '}
+            {ai === 'error' && (
+              <button type="button" className="link-button" onClick={() => void aiMasker.load()}>
+                {T.aiRetry}
+              </button>
+            )}
+          </p>
+          <Slider
+            label={T.confidence}
+            tooltip={T.confidenceHint}
+            value={sj.confidence}
+            min={0.05}
+            max={0.95}
+            defaultValue={d.confidence}
+            onChange={(confidence) => patch('subject', { confidence })}
+          />
+          <p className="hint">{T.aiNote}</p>
+        </>
+      )}
       {(sj.mode === 'luma' || sj.mode === 'alpha') && (
         <Slider
           label={sj.mode === 'alpha' ? T.alphaThreshold : T.threshold}
@@ -439,7 +476,6 @@ function SubjectSection() {
           )}
         </>
       )}
-      <p className="hint">{T.aiNote}</p>
     </Section>
   );
 }

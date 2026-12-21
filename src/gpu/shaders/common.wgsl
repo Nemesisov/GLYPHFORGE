@@ -92,7 +92,8 @@ fn gradientPos(l: f32, cell: vec2u) -> f32 {
 // Subject mask of one source sample (original colors, before adjustments): 1 = subject,
 // 0 = background; always 1 when subject-only is off. The prepare pass averages it into the
 // analysis alpha channel, so the cells pass reads the mask as `analysis.a`.
-fn subjectMask(c: vec4f) -> f32 {
+// `ai` is the AI person confidence at this sample (mode 4), sampled by the prepare pass.
+fn subjectMask(c: vec4f, ai: f32) -> f32 {
   let mode = u32(P.subject.x);
   if (mode == 0u) {
     return 1.0;
@@ -102,6 +103,8 @@ fn subjectMask(c: vec4f) -> f32 {
     v = luma(c.rgb);                                             // 1: brightness key
   } else if (mode == 2u) {
     v = distance(c.rgb, P.keyColor.rgb) * 0.57735027;            // 2: color key (0..1)
+  } else if (mode == 4u) {
+    v = ai;                                                      // 4: AI person mask
   }
   let s = P.subject.z;
   let m = smoothstep(P.subject.y - s, P.subject.y + s, v);
