@@ -98,3 +98,14 @@ compensated in M9. VP9 has no hardware encoder on this GPU.
   process fail to start. Needs: Windows Settings → System → Display → Graphics → Chrome → "Power saving",
   then `/?bench=auto&pref=low-power`.
 - **Real 4K webcam:** needs camera permission on Daniel's machine (synthetic 4K source used instead).
+
+## AI subject detection and export checks (2026-12-21, RTX 5070 Ti, Edge, WebGPU)
+
+| Measurement | Result |
+|---|---|
+| Model load (MediaPipe runtime + Selfie Segmenter, first use) | 1.9 s |
+| 1080p60 video, AI subject on | 240 FPS display; 60 segmentations/s (one per video frame); CPU 0.31 ms/frame (0.15 ms with AI off) |
+| Video export with AI mask, 1280×720, 60 frames | 0.26 s (60 masks) |
+| Video export 1920×1080, 60 frames, Matrix rain | H.264 0.26 s · VP9 0.57 s · AV1 0.21 s (all valid per ffprobe) |
+| PNG export | 1280 / 3840 / 8192 px long side, RGBA, exact sizes |
+| Fuzz: 150 random looks × 2 backends × 4 sources | 0 errors, 0 empty frames, 238 FPS |
