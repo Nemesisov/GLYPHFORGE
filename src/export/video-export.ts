@@ -25,7 +25,8 @@ export type ExportCodec = 'avc' | 'vp9' | 'av1';
 
 export type ExportSource =
   | { kind: 'synthetic'; width: number; height: number }
-  | { kind: 'image'; frame: SourceFrame }
+  /** Still or animated image (`frameAt` picks the frame for a time in seconds). */
+  | { kind: 'image'; frame: SourceFrame; frameAt?: (sec: number) => SourceFrame }
   | { kind: 'file'; file: Blob }
   /** A live webcam: recorded in real time for `durationSec`. */
   | { kind: 'live'; video: HTMLVideoElement };
@@ -295,7 +296,9 @@ export async function exportVideo(o: VideoExportOptions): Promise<VideoExportRes
         o.source.kind === 'synthetic'
           ? { kind: 'synthetic', width: o.source.width, height: o.source.height }
           : o.source.frame;
-      for (let i = 0; i < total; i++) await encodeFrame(source, i / o.fps, total);
+      const frameAt = o.source.kind === 'image' ? o.source.frameAt : undefined;
+      for (let i = 0; i < total; i++)
+        await encodeFrame(frameAt ? frameAt(i / o.fps) : source, i / o.fps, total);
       mediaSeconds = total / o.fps;
     }
     await encoder.flush();

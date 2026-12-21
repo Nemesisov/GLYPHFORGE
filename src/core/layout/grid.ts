@@ -28,6 +28,8 @@ export interface ArtLayout {
 
 export const MIN_COLUMNS = 8;
 export const MAX_COLUMNS = 1200;
+/** Very tall sources would otherwise need thousands of rows (millions of cells, huge text). */
+export const MAX_ROWS = 1200;
 
 export function subSamples(mode: GlyphMode): { subX: number; subY: number } {
   switch (mode) {
@@ -51,9 +53,15 @@ export function computeGrid(
   cellAspect: number,
   mode: GlyphMode,
 ): Grid {
-  const c = Math.round(Math.min(MAX_COLUMNS, Math.max(MIN_COLUMNS, cols)));
+  let c = Math.round(Math.min(MAX_COLUMNS, Math.max(MIN_COLUMNS, cols)));
   const aspect = cellAspect > 0 ? cellAspect : 2;
-  const rows = Math.max(1, Math.round((c * (srcH / Math.max(1, srcW))) / aspect));
+  const ratio = srcH / Math.max(1, srcW);
+  let rows = Math.max(1, Math.round((c * ratio) / aspect));
+  if (rows > MAX_ROWS) {
+    // Too tall: fewer columns keep the proportions within the row limit.
+    c = Math.max(1, Math.floor((MAX_ROWS * aspect) / ratio));
+    rows = Math.min(MAX_ROWS, Math.max(1, Math.round((c * ratio) / aspect)));
+  }
   return { cols: c, rows, ...subSamples(mode) };
 }
 

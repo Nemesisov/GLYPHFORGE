@@ -17,3 +17,16 @@ GLYPHFORGE bundles the following third-party components.
 - Copyright: Google LLC.
 - License: Apache License 2.0 (see the MediaPipe model card for the Selfie Segmentation model).
 - Runs fully offline inside the app; no images are sent anywhere.
+
+## UTIF.js (`utif`) and pako
+
+- Used for: opening TIFF images. Loaded only when a TIFF file is opened.
+- Copyright: Photopea (Ivan Kutskir); pako: Andrei Tuputcyn, Vitaly Puzrin.
+- License: MIT (UTIF.js); MIT AND Zlib (pako).
+
+## ag-psd
+
+- Used for: opening Photoshop (PSD) files (the flattened composite image). Loaded only when a PSD
+  file is opened.
+- Copyright: Agamnentzar.
+- License: MIT.

@@ -61,6 +61,9 @@ Rules: GPU first, no per-frame CPU readback, 100 % local, English UI, Windows on
 - [x] Autosave settings (restored on next start) + "Reset all settings"
 - [x] Canvas: Fit, 100 %, zoom in/out (wheel), pan (drag)
 - [x] Drag & drop and paste (Ctrl+V) images; clear error for unsupported files
+- [x] More input formats (2026-12-21): SVG (rasterised at 2048 px), TIFF (`utif`), PSD composite
+      (`ag-psd`), ICO; animated GIF / WebP / APNG play and export frame by frame; very tall images
+      are limited to 1200 rows. Not supported: HEIC/HEIF (needs libheif, LGPL, ~2 MB) — convert first
 - [x] Video: play/pause, seek bar, loop
 - [x] Empty canvas with drop hint (no auto-loaded test pattern)
 - [x] Top bar: Open, Undo, Redo, Export; Performance/benchmark tucked away

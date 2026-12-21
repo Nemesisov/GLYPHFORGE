@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeGrid, fitIntegerCells, layoutInFrame } from './grid';
+import { MAX_ROWS, computeGrid, fitIntegerCells, layoutInFrame } from './grid';
 
 describe('computeGrid', () => {
   it('keeps the source proportions with 2:1 cells', () => {
@@ -11,6 +11,15 @@ describe('computeGrid', () => {
   it('uses 2×4 sub-samples for braille and 1×2 for half-blocks', () => {
     expect(computeGrid(100, 100, 50, 2, 'braille')).toMatchObject({ subX: 2, subY: 4 });
     expect(computeGrid(100, 100, 50, 2, 'halfBlocks')).toMatchObject({ subX: 1, subY: 2 });
+  });
+  it('limits the rows for very tall sources by using fewer columns', () => {
+    const g = computeGrid(40, 4000, 160, 0, 'ramp');
+    expect(g.rows).toBeLessThanOrEqual(MAX_ROWS);
+    expect(g.cols).toBe(24);
+    expect(g.rows).toBe(1200);
+    const extreme = computeGrid(1, 1_000_000, 160, 0, 'ramp');
+    expect(extreme.cols).toBe(1);
+    expect(extreme.rows).toBe(MAX_ROWS);
   });
   it('clamps the column count', () => {
     expect(computeGrid(100, 100, 1, 2, 'ramp').cols).toBe(8);

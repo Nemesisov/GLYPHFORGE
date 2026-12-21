@@ -40,7 +40,13 @@ async function activate(load: () => Promise<SourceHandle>, name: string): Promis
     const handle = await load();
     getEngine()?.setSource(handle);
     set({
-      source: { kind: handle.kind, name: handle.name, width: handle.width, height: handle.height },
+      source: {
+        kind: handle.kind,
+        name: handle.name,
+        width: handle.width,
+        height: handle.height,
+        ...(handle.loopSeconds ? { loopSeconds: handle.loopSeconds } : {}),
+      },
       sourceLoading: false,
     });
   } catch (err) {
@@ -74,7 +80,7 @@ export function startSynthetic(width: number, height: number): Promise<void> {
   return activate(async () => syntheticSource(width, height, name), name);
 }
 
-const ACCEPT = 'image/*,video/*,.mov,.mkv';
+const ACCEPT = 'image/*,video/*,.mov,.mkv,.svg,.tif,.tiff,.psd';
 
 /** Shows the system file picker (also used by Ctrl+O and the top bar). */
 export function openFilePicker(): void {

@@ -12,6 +12,8 @@ export interface SourceInfo {
   name: string;
   width: number;
   height: number;
+  /** Animated images: length of one animation loop in seconds. */
+  loopSeconds?: number;
 }
 
 interface AppState {

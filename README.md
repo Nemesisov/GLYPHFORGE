@@ -14,8 +14,9 @@ and video.
 
 ## Features
 
-- **Inputs:** images (PNG, JPEG, WebP, GIF, BMP, AVIF), videos (MP4, WebM, MOV), webcam; open,
-  drag & drop or paste.
+- **Inputs:** images (PNG, JPEG, WebP, AVIF, BMP, ICO, SVG, TIFF, PSD; animated GIF / WebP / APNG
+  keep moving), videos (MP4, WebM, MOV, MKV — H.264, HEVC, VP9, AV1), webcam; open, drag & drop or
+  paste.
 - **Looks:** character ramps (incl. custom), braille and half-block modes, mono / original /
   3-colour gradient colours, Intensity master slider, dithering, glow, transparent background.
 - **Animation:** cmatrix-style rain that settles into the image, gradient flow (direction, wave,

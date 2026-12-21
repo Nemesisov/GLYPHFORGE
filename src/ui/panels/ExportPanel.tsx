@@ -283,7 +283,8 @@ function VideoExport() {
   const colorMode = useSettingsStore((s) => s.settings.color.mode);
   const rainOn = useSettingsStore((s) => s.settings.rain.enabled);
   const transparent = useSettingsStore((s) => s.settings.color.transparent);
-  const loopSec = colorMode === 'gradient' ? flowLoopSeconds(flow) : null;
+  // An animated image loops on its own length; otherwise a seamless gradient-flow loop.
+  const loopSec = source?.loopSeconds ?? (colorMode === 'gradient' ? flowLoopSeconds(flow) : null);
   const kind = source?.kind;
   const isFile = kind === 'video';
   const isLive = kind === 'webcam';
@@ -325,7 +326,8 @@ function VideoExport() {
       src = { kind: 'synthetic', width: cur.width, height: cur.height };
     } else {
       const frame = cur.frame();
-      if (frame) src = { kind: 'image', frame };
+      if (frame)
+        src = { kind: 'image', frame, ...(cur.frameAt ? { frameAt: (t: number) => cur.frameAt!(t) } : {}) };
     }
     if (!src) return;
 

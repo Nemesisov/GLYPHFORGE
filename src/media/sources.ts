@@ -1,9 +1,16 @@
 /**
- * Frame sources for the live preview: images, video files, webcam and the GPU synthetic pattern.
- * Milestone 3 adds the full decoder matrix (TIFF, HEIC, PSD, animated GIF, …); this covers
- * everything the browser decodes natively.
+ * Frame sources for the live preview: images (native formats plus SVG / TIFF / PSD and animated
+ * GIF / WebP / APNG via ./decoders), video files, webcam and the GPU synthetic pattern.
  */
 import type { SourceFrame } from '../gpu/types';
+import {
+  decodeAnimation,
+  decodePsd,
+  decodeSvg,
+  decodeTiff,
+  imageFormat,
+  type AnimatedFrames,
+} from './decoders';
 
 export type SourceKind = 'image' | 'video' | 'webcam' | 'synthetic';
 
@@ -20,6 +27,10 @@ export interface SourceHandle {
   video?: HTMLVideoElement;
   /** Original input of a video file (for frame-accurate export decoding). */
   input?: Blob | string;
+  /** Animated images: the frame shown at `sec` seconds (export renders on its own clock). */
+  frameAt?(sec: number): SourceFrame;
+  /** Animated images: length of one loop in seconds. */
+  loopSeconds?: number;
   dispose(): void;
 }
 
@@ -52,10 +63,23 @@ export async function loadImageSource(
   } else {
     blob = input;
   }
+  const format = imageFormat({ name, type: blob.type });
+  if (format === 'native' && ANIMATABLE.includes(blob.type)) {
+    const anim = await decodeAnimation(blob).catch(() => null);
+    if (anim) return animatedHandle(anim, name);
+  }
   let bitmap: ImageBitmap;
   try {
-    bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image', premultiplyAlpha: 'none' });
-  } catch {
+    bitmap =
+      format === 'svg'
+        ? await decodeSvg(blob)
+        : format === 'tiff'
+          ? await decodeTiff(blob)
+          : format === 'psd'
+            ? await decodePsd(blob)
+            : await createImageBitmap(blob, { imageOrientation: 'from-image', premultiplyAlpha: 'none' });
+  } catch (err) {
+    console.warn('[GLYPHFORGE] image decode failed', err);
     throw new SourceError('decode', name);
   }
   if (bitmap.width > maxSize || bitmap.height > maxSize) {
@@ -82,6 +106,40 @@ export async function loadImageSource(
     height: bitmap.height,
     frame: () => frame,
     dispose: () => bitmap.close(),
+  };
+}
+
+/** Types that may contain several frames (checked with ImageDecoder). */
+const ANIMATABLE = ['image/gif', 'image/webp', 'image/png', 'image/apng'];
+
+/** Animated image: frames switch on their own clock, like a looping video. */
+function animatedHandle(anim: AnimatedFrames, name: string): SourceHandle {
+  const { frames, durations } = anim;
+  const total = durations.reduce((a, b) => a + b, 0);
+  const starts = durations.map((_, i) => durations.slice(0, i).reduce((a, b) => a + b, 0));
+  const baseId = imageIds;
+  imageIds += frames.length;
+  const first = frames[0]!;
+  const frameOf = (i: number): SourceFrame => {
+    const image = frames[i]!;
+    return { kind: 'image', image, width: image.width, height: image.height, id: baseId + i + 1 };
+  };
+  const t0 = performance.now();
+  const frameIndex = (ms: number) => {
+    const t = ms % total;
+    let i = starts.length - 1;
+    while (i > 0 && starts[i]! > t) i--;
+    return i;
+  };
+  return {
+    kind: 'image',
+    name,
+    width: first.width,
+    height: first.height,
+    frame: () => frameOf(frameIndex(performance.now() - t0)),
+    frameAt: (sec) => frameOf(frameIndex(sec * 1000)),
+    loopSeconds: total / 1000,
+    dispose: () => frames.forEach((f) => f.close()),
   };
 }
 
@@ -193,7 +251,12 @@ export function classifyFile(file: File): 'image' | 'video' | null {
   if (file.type.startsWith('image/')) return 'image';
   if (file.type.startsWith('video/')) return 'video';
   const ext = file.name.toLowerCase().split('.').pop() ?? '';
-  if (['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'ico', 'svg'].includes(ext)) return 'image';
+  if (
+    ['png', 'apng', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'bmp', 'ico', 'svg', 'tif', 'tiff', 'psd'].includes(
+      ext,
+    )
+  )
+    return 'image';
   if (['mp4', 'webm', 'mov', 'm4v', 'mkv', 'ogv'].includes(ext)) return 'video';
   return null;
 }
